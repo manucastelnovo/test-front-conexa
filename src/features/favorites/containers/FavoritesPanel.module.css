@@ -1,17 +1,26 @@
+/*
+ * Reserves the deck's full height (44px card + 12px for the peeking layers) in every state,
+ * so going from empty/loading to the first favorite never shifts the page.
+ */
 .root {
+  --favorites-card-height: 44px;
+
   position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: flex-end;
   gap: var(--po-3);
   min-width: 0;
+  min-height: calc(var(--favorites-card-height) + 12px);
 }
 
+/* Same height as the card, so the label stays centered on it. */
 .header {
   flex: none;
   display: flex;
   align-items: center;
   gap: var(--po-2);
+  height: var(--favorites-card-height);
 }
 
 .title {
@@ -34,7 +43,13 @@
 }
 
 .empty {
-  padding: var(--po-2) var(--po-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  column-gap: 0.3em;
+  min-height: var(--favorites-card-height);
+  padding: 6px var(--po-4);
+  line-height: 1.2;
   border: 1px dashed var(--po-dot);
   border-radius: var(--po-r-pill);
   font-size: 13px;
