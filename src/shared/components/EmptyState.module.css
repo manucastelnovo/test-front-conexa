@@ -1,0 +1,28 @@
+.root {
+  display: grid;
+  gap: var(--po-2);
+  justify-items: start;
+  padding: var(--po-6);
+  border: 1px dashed var(--po-muted);
+  border-radius: var(--po-r-md);
+  background: var(--po-surface);
+}
+
+.label {
+  font: 500 11px var(--po-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--po-muted);
+}
+
+.message {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--po-ink);
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--po-muted);
+}

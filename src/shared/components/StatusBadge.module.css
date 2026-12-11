@@ -1,0 +1,25 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--po-ink);
+}
+
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: var(--po-stroke);
+  background: var(--po-line);
+}
+
+.root[data-status='Alive'] .dot {
+  background: var(--po-mint);
+}
+
+.root[data-status='Dead'] .dot {
+  background: var(--po-coral);
+}

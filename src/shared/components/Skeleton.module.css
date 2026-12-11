@@ -1,0 +1,30 @@
+.root {
+  display: grid;
+  gap: var(--po-3);
+}
+
+.root[data-variant='card'] {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.block {
+  display: block;
+  border-radius: var(--po-r-md);
+  background: var(--po-line);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.root[data-variant='card'] .block {
+  height: 96px;
+}
+
+.root[data-variant='row'] .block {
+  height: 18px;
+  border-radius: var(--po-r-sm);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
