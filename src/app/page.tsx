@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { CharacterColumn, CharacterSectionSkeleton } from '@/features/characters';
 import { EpisodesColumn, EpisodesSectionSkeleton } from '@/features/episodes';
+import { FavoritesPanel } from '@/features/favorites';
 import { parseSelection, SwapSelectionButton, type SearchParamsRecord } from '@/features/selection';
 import styles from './page.module.css';
 
@@ -14,8 +15,19 @@ export default async function Home({ searchParams }: HomeProps) {
 
   return (
     <div className={styles.page}>
-      {/* The page heading stays for assistive tech; the app header already names the product. */}
-      <h1 className="visually-hidden">Compare episodes</h1>
+      {/* Compact toolbar: context and shortcuts, kept low so the character cards lead. */}
+      <div className={styles.toolbar}>
+        <div className={styles.intro}>
+          <h1 className={styles.title}>Compare episodes</h1>
+          <p className={styles.description}>
+            Pick one character per column to see who appears where.
+          </p>
+        </div>
+        {/* Reads the URL (useSearchParams) and localStorage: client-only, behind a boundary. */}
+        <Suspense fallback={null}>
+          <FavoritesPanel />
+        </Suspense>
+      </div>
 
       <div className={styles.characters}>
         <Suspense fallback={<CharacterSectionSkeleton slot={1} />}>

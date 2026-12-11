@@ -20,32 +20,28 @@ export function FavoritesList({ characters, selectedIds, onUse, onRemove }: Favo
     <ul className={styles.list} aria-label="Favorite characters" tabIndex={0}>
       {characters.map((character) => (
         <li key={character.id} className={styles.item}>
-          <div className={styles.identity}>
-            <Image className={styles.avatar} src={character.image} alt="" width={36} height={36} />
-            <div className={styles.text}>
-              <p className={styles.name}>{character.name}</p>
-              <p className={styles.meta}>{`${character.status} · ${character.species}`}</p>
-            </div>
-            <FavoriteButton
-              characterName={character.name}
-              isFavorite
-              onToggle={() => onRemove(character)}
-            />
-          </div>
-          <div className={styles.actions}>
-            {([1, 2] as const).map((slot) => (
-              <button
-                key={slot}
-                type="button"
-                className={styles.use}
-                data-slot={slot}
-                disabled={isTaken(character.id)}
-                onClick={() => onUse(slot, character)}
-              >
-                {`Use as #${slot}`}
-              </button>
-            ))}
-          </div>
+          <Image className={styles.avatar} src={character.image} alt="" width={28} height={28} />
+          <span className={styles.name} title={character.name}>
+            {character.name}
+          </span>
+          {([1, 2] as const).map((slot) => (
+            <button
+              key={slot}
+              type="button"
+              className={styles.use}
+              data-slot={slot}
+              aria-label={`Use as #${slot}`}
+              disabled={isTaken(character.id)}
+              onClick={() => onUse(slot, character)}
+            >
+              {`#${slot}`}
+            </button>
+          ))}
+          <FavoriteButton
+            characterName={character.name}
+            isFavorite
+            onToggle={() => onRemove(character)}
+          />
         </li>
       ))}
     </ul>

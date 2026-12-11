@@ -1,7 +1,33 @@
 .page {
   display: grid;
-  gap: var(--po-8);
+  gap: var(--po-6);
   padding: var(--po-6) var(--po-6) var(--po-10);
+}
+
+.toolbar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--po-6);
+  padding-bottom: var(--po-4);
+  border-bottom: 1px solid var(--po-line);
+}
+
+.intro {
+  display: grid;
+  gap: 2px;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.description {
+  font-size: 13px;
+  color: var(--po-muted);
 }
 
 .characters {
@@ -18,6 +44,11 @@
 }
 
 @media (max-width: 1023px) {
+  .toolbar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--po-3);
+  }
+
   .characters {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -1,70 +1,49 @@
 .list {
   display: flex;
-  gap: var(--po-3);
+  gap: var(--po-2);
   overflow-x: auto;
   scroll-snap-type: x proximity;
-  padding-bottom: var(--po-2);
-  border-radius: var(--po-r-md);
+  padding: 2px;
+  border-radius: var(--po-r-pill);
+  scrollbar-width: thin;
 }
 
 .item {
   flex: none;
-  display: grid;
-  gap: var(--po-2);
-  width: 248px;
-  padding: var(--po-3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 4px 0 4px;
   border: 1px solid var(--po-line);
-  border-radius: var(--po-r-md);
+  border-radius: var(--po-r-pill);
   background: var(--po-surface-2);
   scroll-snap-align: start;
 }
 
-.identity {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 .avatar {
   flex: none;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--po-r-sm);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
   object-fit: cover;
 }
 
-.text {
-  flex: 1;
-  min-width: 0;
-}
-
 .name {
+  max-width: 112px;
   overflow: hidden;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.meta {
-  font: 500 10px var(--po-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--po-muted);
-}
-
-.actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-
 .use {
-  height: 28px;
+  width: 32px;
+  height: 26px;
   border-radius: var(--po-r-pill);
   border: var(--po-stroke);
-  font-size: 12px;
-  font-weight: 600;
+  font: 500 11px var(--po-mono);
   color: var(--po-ink);
 }
 

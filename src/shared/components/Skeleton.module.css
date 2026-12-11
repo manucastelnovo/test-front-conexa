@@ -28,3 +28,14 @@
     opacity: 0.45;
   }
 }
+
+.root[data-variant='chip'] {
+  display: flex;
+  gap: var(--po-2);
+}
+
+.root[data-variant='chip'] .block {
+  width: 160px;
+  height: 40px;
+  border-radius: var(--po-r-pill);
+}

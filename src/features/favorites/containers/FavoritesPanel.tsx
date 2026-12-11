@@ -16,7 +16,7 @@ interface FavoritesPanelProps {
 
 const NO_IDS: number[] = [];
 
-/** Horizontal favorites rail: favorites from localStorage, resolved through the repository. */
+/** Compact favorites strip: favorites from localStorage, resolved through the repository. */
 export function FavoritesPanel({ repository }: FavoritesPanelProps) {
   const titleId = useId();
   const hydrated = useFavoritesHydrated();
@@ -38,14 +38,14 @@ export function FavoritesPanel({ repository }: FavoritesPanelProps) {
       </header>
 
       {!hydrated ? null : ids.length === 0 ? (
-        <div className={styles.empty}>
-          <p className={styles.emptyTitle}>No favorites yet.</p>
-          <p className={styles.emptyHint}>Tap the star on a character card to keep it here.</p>
-        </div>
+        <p className={styles.empty}>
+          <span className={styles.emptyTitle}>No favorites yet.</span>{' '}
+          <span className={styles.emptyHint}>Star a card to pin it here.</span>
+        </p>
       ) : favorites.status === 'error' ? (
         <ErrorState message={favorites.message} onRetry={favorites.retry} />
       ) : favorites.characters.length === 0 ? (
-        <Skeleton label="Loading favorites" count={Math.min(ids.length, 4)} variant="row" />
+        <Skeleton label="Loading favorites" count={Math.min(ids.length, 4)} variant="chip" />
       ) : (
         <FavoritesList
           characters={favorites.characters}
