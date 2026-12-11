@@ -1,0 +1,135 @@
+.root {
+  position: relative;
+}
+
+/* Room on the top-left for the layers peeking out behind the top card. */
+.deck {
+  position: relative;
+  display: block;
+  padding: 12px 0 0 20px;
+  border-radius: var(--po-r-pill);
+  text-align: left;
+}
+
+.card,
+.layer {
+  border-radius: var(--po-r-pill);
+  transition: transform 0.2s ease;
+}
+
+.card {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--po-2);
+  width: 240px;
+  height: 44px;
+  padding: 0 var(--po-3) 0 6px;
+  border: var(--po-stroke);
+  background: var(--po-surface-2);
+}
+
+.layer {
+  position: absolute;
+  top: 12px;
+  left: 20px;
+  right: 0;
+  bottom: 0;
+  border: 1px solid var(--po-ink);
+}
+
+.layer[data-depth='1'] {
+  z-index: 2;
+  background: var(--po-lilac);
+  transform: translate(-10px, -6px);
+}
+
+.layer[data-depth='2'] {
+  z-index: 1;
+  background: var(--po-mint);
+  transform: translate(-20px, -12px);
+}
+
+/* Hovering the deck fans the layers out a little: it reads as "open me". */
+.deck:hover .layer[data-depth='1'],
+.deck[aria-expanded='true'] .layer[data-depth='1'] {
+  transform: translate(-13px, -8px);
+}
+
+.deck:hover .layer[data-depth='2'],
+.deck[aria-expanded='true'] .layer[data-depth='2'] {
+  transform: translate(-26px, -15px);
+}
+
+.avatar {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.more {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--po-r-pill);
+  background: var(--po-ink);
+  font: 500 11px var(--po-mono);
+  color: var(--po-lime);
+}
+
+.chevron {
+  flex: none;
+  transition: transform 0.2s ease;
+}
+
+.deck[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + var(--po-2));
+  right: 0;
+  z-index: 30;
+  width: 340px;
+  padding: var(--po-2);
+  border: var(--po-stroke);
+  border-radius: var(--po-r-lg);
+  background: var(--po-surface);
+}
+
+.popover[hidden] {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .popover {
+    right: auto;
+    left: 0;
+  }
+}
+
+/* Narrow screens: anchor the popover to the whole favorites row (the panel), not the deck. */
+@media (max-width: 767px) {
+  .root {
+    position: static;
+  }
+
+  .popover {
+    left: 0;
+    right: 0;
+    width: auto;
+  }
+}

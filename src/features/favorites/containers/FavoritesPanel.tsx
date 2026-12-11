@@ -4,7 +4,7 @@ import { useId } from 'react';
 import { useSelectedCharacters } from '@/features/selection';
 import type { CharacterRepository } from '@/services/repository';
 import { ErrorState, Skeleton } from '@/shared/components';
-import { FavoritesList } from '../components/FavoritesList';
+import { FavoritesStack } from '../components/FavoritesStack';
 import { useFavoriteCharacters } from '../hooks/useFavoriteCharacters';
 import { useFavoritesHydrated, useFavoritesStore } from '../store/useFavoritesStore';
 import styles from './FavoritesPanel.module.css';
@@ -16,7 +16,7 @@ interface FavoritesPanelProps {
 
 const NO_IDS: number[] = [];
 
-/** Compact favorites strip: favorites from localStorage, resolved through the repository. */
+/** Favorites deck: favorites from localStorage, resolved through the repository. */
 export function FavoritesPanel({ repository }: FavoritesPanelProps) {
   const titleId = useId();
   const hydrated = useFavoritesHydrated();
@@ -27,6 +27,8 @@ export function FavoritesPanel({ repository }: FavoritesPanelProps) {
   // Before hydration nothing from localStorage is rendered, so server and client HTML match.
   const ids = hydrated ? storedIds : NO_IDS;
   const favorites = useFavoriteCharacters(ids, repository);
+  // The store appends, so the last id is the newest favorite: it goes on top of the deck.
+  const newestFirst = [...favorites.characters].reverse();
 
   return (
     <section className={styles.root} aria-labelledby={titleId}>
@@ -45,10 +47,10 @@ export function FavoritesPanel({ repository }: FavoritesPanelProps) {
       ) : favorites.status === 'error' ? (
         <ErrorState message={favorites.message} onRetry={favorites.retry} />
       ) : favorites.characters.length === 0 ? (
-        <Skeleton label="Loading favorites" count={Math.min(ids.length, 4)} variant="chip" />
+        <Skeleton label="Loading favorites" count={1} variant="chip" />
       ) : (
-        <FavoritesList
-          characters={favorites.characters}
+        <FavoritesStack
+          characters={newestFirst}
           selectedIds={{ c1: selection.c1, c2: selection.c2 }}
           onUse={(slot, character) => select(slot, character.id)}
           onRemove={(character) => toggle(character.id)}

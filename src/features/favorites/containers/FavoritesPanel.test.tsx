@@ -22,6 +22,11 @@ function favoriteItem(name: string): HTMLElement {
   return item;
 }
 
+/** The deck is closed by default: open it to reach the full, interactive list. */
+async function openDeck() {
+  await userEvent.click(await screen.findByRole('button', { name: /^Show favorites:/ }));
+}
+
 describe('FavoritesPanel', () => {
   it('shows a hint when there are no favorites', async () => {
     render(<FavoritesPanel repository={createFakeRepository()} />);
@@ -29,15 +34,42 @@ describe('FavoritesPanel', () => {
     expect(await screen.findByText('No favorites yet.')).toBeInTheDocument();
   });
 
-  it('lists the favorite characters resolved from their stored ids', async () => {
+  it('lists the favorite characters newest first once the deck is opened', async () => {
     useFavoritesStore.setState({ characterIds: [3, 1] });
     render(<FavoritesPanel repository={createFakeRepository()} />);
 
-    const list = await screen.findByRole('list', { name: 'Favorite characters' });
+    await openDeck();
+
+    const list = screen.getByRole('list', { name: 'Favorite characters' });
     const names = within(list)
       .getAllByRole('listitem')
       .map((item) => within(item).getByText(/smith|sanchez/i).textContent);
-    expect(names).toEqual(['Summer Smith', 'Rick Sanchez']);
+    expect(names).toEqual(['Rick Sanchez', 'Summer Smith']);
+  });
+
+  it('stacks at most three layers with the newest favorite on top and counts the rest', async () => {
+    useFavoritesStore.setState({ characterIds: [1, 2, 3, 47, 244] });
+    const { container } = render(<FavoritesPanel repository={createFakeRepository()} />);
+
+    const deck = await screen.findByRole('button', { name: /^Show favorites:/ });
+
+    expect(deck).toHaveAccessibleName(/Mr\. Poopybutthole/);
+    expect(deck).toHaveTextContent('+2');
+    expect(deck).toHaveAttribute('aria-expanded', 'false');
+    expect(container.querySelectorAll('[data-depth]')).toHaveLength(3);
+    expect(screen.queryByRole('list', { name: 'Favorite characters' })).not.toBeInTheDocument();
+  });
+
+  it('closes the deck with Escape', async () => {
+    useFavoritesStore.setState({ characterIds: [1] });
+    render(<FavoritesPanel repository={createFakeRepository()} />);
+
+    await openDeck();
+    expect(screen.getByRole('list', { name: 'Favorite characters' })).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+
+    expect(screen.queryByRole('list', { name: 'Favorite characters' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Show favorites:/ })).toHaveFocus();
   });
 
   it('"Use as #1" pushes c1 with the favorite id', async () => {
@@ -45,7 +77,7 @@ describe('FavoritesPanel', () => {
     setSearchParams('p1=2');
     render(<FavoritesPanel repository={createFakeRepository()} />);
 
-    await screen.findByText('Rick Sanchez');
+    await openDeck();
     await userEvent.click(within(favoriteItem('Rick Sanchez')).getByRole('button', { name: 'Use as #1' }));
 
     expect(push).toHaveBeenCalledWith('/?p1=2&c1=1', { scroll: false });
@@ -56,7 +88,7 @@ describe('FavoritesPanel', () => {
     setSearchParams('c1=1');
     render(<FavoritesPanel repository={createFakeRepository()} />);
 
-    await screen.findByText('Summer Smith');
+    await openDeck();
     expect(within(favoriteItem('Rick Sanchez')).getByRole('button', { name: 'Use as #2' })).toBeDisabled();
     await userEvent.click(within(favoriteItem('Summer Smith')).getByRole('button', { name: 'Use as #2' }));
 
@@ -67,7 +99,8 @@ describe('FavoritesPanel', () => {
     useFavoritesStore.setState({ characterIds: [1] });
     render(<FavoritesPanel repository={createFakeRepository()} />);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Remove Rick Sanchez from favorites' }));
+    await openDeck();
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Rick Sanchez from favorites' }));
 
     expect(useFavoritesStore.getState().characterIds).toEqual([]);
     expect(await screen.findByText('No favorites yet.')).toBeInTheDocument();

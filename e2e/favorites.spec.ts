@@ -36,6 +36,9 @@ test.describe('Favorites', () => {
     await page.reload();
 
     const favorites = await openFavorites(page);
+    const deck = favorites.getByRole('button', { name: new RegExp(`^Show favorites: ${SUMMER}`) });
+    await deck.click();
+    await expect(deck).toHaveAttribute('aria-expanded', 'true');
     const item = favorites
       .getByRole('list', { name: 'Favorite characters' })
       .getByRole('listitem')
@@ -44,6 +47,7 @@ test.describe('Favorites', () => {
     expect(await page.evaluate(() => localStorage.getItem('rm-favorites-v1'))).toContain('3');
 
     await item.getByRole('button', { name: 'Use as #2' }).click();
+    await expect(deck).toHaveAttribute('aria-expanded', 'false');
 
     await expect(page).toHaveURL(/[?&]c2=3(&|$)/);
     await expect(characterCard(page, 2, SUMMER)).toHaveAttribute('aria-pressed', 'true');
