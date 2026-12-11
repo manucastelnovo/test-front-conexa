@@ -33,7 +33,7 @@ export interface EpisodeDto {
   created: string;
 }
 
-export interface PageInfoDto {
+interface PageInfoDto {
   count: number;
   pages: number;
   next: string | null;

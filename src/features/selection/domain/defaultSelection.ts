@@ -1,7 +1,7 @@
 import type { SearchParamsRecord } from './parseSelection';
 
 /** Rick Sanchez: shown as Character #1 when the page is opened with no state in the URL. */
-export const DEFAULT_FIRST_CHARACTER_ID = 1;
+const DEFAULT_FIRST_CHARACTER_ID = 1;
 
 /**
  * Where a bare entry (`/` with no params) should go, or `null` to render as is.

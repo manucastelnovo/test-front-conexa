@@ -4,13 +4,13 @@ import type { CharacterDto, EpisodeDto, PageDto } from './adapters/dtos';
 import { toCharacter } from './adapters/toCharacter';
 import { toEpisode } from './adapters/toEpisode';
 
-export const DEFAULT_API_BASE_URL = 'https://rickandmortyapi.com/api';
+const DEFAULT_API_BASE_URL = 'https://rickandmortyapi.com/api';
 
 /**
  * Server-side override (e.g. a mirror or a local mock). Not `NEXT_PUBLIC_`: the browser-side
  * favorites requests always use the public default.
  */
-export const API_BASE_URL = process.env.RICK_AND_MORTY_API_URL || DEFAULT_API_BASE_URL;
+const API_BASE_URL = process.env.RICK_AND_MORTY_API_URL || DEFAULT_API_BASE_URL;
 
 /** The API data is public and practically static: cache it for a day (ISR at data level). */
 export const ONE_DAY = 60 * 60 * 24;
@@ -26,7 +26,7 @@ class ApiError extends Error {
 }
 
 /** Pause before the single retry of a transient failure. */
-export const RETRY_DELAY_MS = 300;
+const RETRY_DELAY_MS = 300;
 
 /** Rate limiting (429) and server errors (5xx) are worth one more try; 4xx are not. */
 function isTransient(status: number): boolean {
