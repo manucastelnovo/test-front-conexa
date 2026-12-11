@@ -1,0 +1,36 @@
+.root {
+  display: grid;
+  gap: var(--po-3);
+  justify-items: start;
+  margin: var(--po-6);
+  padding: var(--po-8);
+  border: var(--po-stroke);
+  border-radius: var(--po-r-lg);
+  background: var(--po-coral);
+}
+
+.label {
+  font: 500 11px var(--po-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.text {
+  font-size: 14px;
+}
+
+.button {
+  height: 40px;
+  padding: 0 18px;
+  border: var(--po-stroke);
+  border-radius: var(--po-r-md);
+  background: var(--po-ink);
+  color: var(--po-surface-2);
+  font-weight: 600;
+}
