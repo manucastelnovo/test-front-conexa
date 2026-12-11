@@ -4,31 +4,6 @@
   padding: var(--po-6) var(--po-6) var(--po-10);
 }
 
-.header {
-  display: grid;
-  gap: var(--po-2);
-}
-
-.breadcrumb {
-  font: 500 11px var(--po-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--po-muted);
-}
-
-.title {
-  font-size: clamp(36px, 5vw, 52px);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.04em;
-}
-
-.description {
-  max-width: 60ch;
-  font-size: 15px;
-  color: var(--po-muted);
-}
-
 .characters {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);

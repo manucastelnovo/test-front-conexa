@@ -1,55 +1,25 @@
-import { expect, test, type Page } from '@playwright/test';
-import { SUMMER, characterCard, characterSection, selectCharacter, RICK } from './helpers';
+import { expect, test } from '@playwright/test';
+import { SUMMER, characterSection, selectCharacter, RICK } from './helpers';
 
-/** Favorites rail between the page header and the character columns (all viewports). */
-async function openFavorites(page: Page) {
-  const favorites = page.getByRole('region', { name: 'Favorites', exact: true });
-  await expect(favorites).toBeVisible();
-  return favorites;
-}
-
+// The favorites list has no place in the UI until the navigation menu lands; until then
+// this covers the part that is still visible: the star on each card and its persistence.
 test.describe('Favorites', () => {
-  test('starts empty', async ({ page }) => {
-    await page.goto('/');
-
-    const favorites = await openFavorites(page);
-
-    await expect(favorites.getByText('No favorites yet.')).toBeVisible();
-  });
-
-  test('persists a favorite across reloads and uses it as Character #2', async ({ page }) => {
+  test('persists a favorite across reloads', async ({ page }) => {
     await page.goto('/');
     await selectCharacter(page, 1, RICK, 1);
 
-    const star = characterSection(page, 1).getByRole('button', {
-      name: `Add ${SUMMER} to favorites`,
+    await characterSection(page, 1)
+      .getByRole('button', { name: `Add ${SUMMER} to favorites`, exact: true })
+      .click();
+    const removeStar = characterSection(page, 1).getByRole('button', {
+      name: `Remove ${SUMMER} from favorites`,
       exact: true,
     });
-    await star.click();
-    await expect(
-      characterSection(page, 1).getByRole('button', {
-        name: `Remove ${SUMMER} from favorites`,
-        exact: true,
-      }),
-    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(removeStar).toHaveAttribute('aria-pressed', 'true');
 
     await page.reload();
 
-    const favorites = await openFavorites(page);
-    const item = favorites
-      .getByRole('list', { name: 'Favorite characters' })
-      .getByRole('listitem')
-      .filter({ hasText: SUMMER });
-    await expect(item).toBeVisible();
+    await expect(removeStar).toHaveAttribute('aria-pressed', 'true');
     expect(await page.evaluate(() => localStorage.getItem('rm-favorites-v1'))).toContain('3');
-
-    await item.getByRole('button', { name: 'Use as #2' }).click();
-
-    await expect(page).toHaveURL(/[?&]c2=3(&|$)/);
-    await expect(characterCard(page, 2, SUMMER)).toHaveAttribute('aria-pressed', 'true');
-    await expect(
-      page.getByRole('region', { name: 'Character #1 & Character #2 - Shared Episodes' })
-        .getByRole('listitem'),
-    ).toHaveCount(42);
   });
 });
