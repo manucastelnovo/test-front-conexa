@@ -10,7 +10,9 @@ import styles from './layout.module.css';
 const interTight = Inter_Tight({
   variable: '--font-inter-tight',
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  // For performance: no `weight` list. Inter Tight is a variable font and Google serves the same
+  // file for every weight, so listing 4 weights only added 3 duplicate sets of @font-face rules to
+  // the inlined CSS (sent twice: <style> and RSC payload). One variable face covers 400–700.
 });
 
 const jetBrainsMono = JetBrains_Mono({

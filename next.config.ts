@@ -8,6 +8,16 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(__dirname),
   },
+  experimental: {
+    // Inline the CSS as <style> in the <head> instead of render-blocking <link> requests.
+    // Why: the mobile LCP element is the h1 text, and ~85% of its time was render delay spent
+    // waiting for 3 stylesheets. The CSS is small (~10 KB gzip, CSS Modules) and it is a
+    // single-page app mostly opened once, so first-load speed beats separate CSS caching.
+    // Trade-offs (node_modules/next/dist/docs/.../inlineCss.md): styles are not cached apart
+    // from the HTML and are duplicated in the RSC payload; production builds only.
+    // Revisit if the CSS grows a lot or the app gets more pages with returning visitors.
+    inlineCss: true,
+  },
   images: {
     remotePatterns: [
       {
