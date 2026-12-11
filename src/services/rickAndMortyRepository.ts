@@ -9,12 +9,27 @@ export const API_BASE_URL = 'https://rickandmortyapi.com/api';
 /** The API data is public and practically static: cache it for a day (ISR at data level). */
 export const ONE_DAY = 60 * 60 * 24;
 
+class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    path: string,
+  ) {
+    super(`Rick & Morty API ${status}: ${path}`);
+    this.name = 'ApiError';
+  }
+}
+
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     next: { revalidate: ONE_DAY },
   });
-  if (!res.ok) throw new Error(`Rick & Morty API ${res.status}: ${path}`);
+  if (!res.ok) throw new ApiError(res.status, path);
   return res.json() as Promise<T>;
+}
+
+async function getCharacterPage(page: number): Promise<Paginated<Character>> {
+  const body = await get<PageDto<CharacterDto>>(`/character?page=${page}`);
+  return { items: body.results.map(toCharacter), page, totalPages: body.info.pages };
 }
 
 /**
@@ -30,13 +45,18 @@ async function getMany<T>(resource: 'character' | 'episode', ids: number[]): Pro
 
 export function createRickAndMortyRepository(): CharacterRepository {
   return {
+    /**
+     * The API answers 404 for a page past the last one (e.g. a hand-edited `?p1=999`).
+     * That is an empty page, not a failure: return no items plus the real total, read from page 1.
+     */
     async getCharacters(page: number): Promise<Paginated<Character>> {
-      const body = await get<PageDto<CharacterDto>>(`/character?page=${page}`);
-      return {
-        items: body.results.map(toCharacter),
-        page,
-        totalPages: body.info.pages,
-      };
+      try {
+        return await getCharacterPage(page);
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.status !== 404 || page <= 1) throw error;
+        const { totalPages } = await getCharacterPage(1);
+        return { items: [], page, totalPages };
+      }
     },
 
     async getCharactersByIds(ids: number[]): Promise<Character[]> {

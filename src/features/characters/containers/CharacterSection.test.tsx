@@ -102,6 +102,22 @@ describe('CharacterSection', () => {
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
 
+  it('offers a way back to the first page when the page is out of range', async () => {
+    setSearchParams('c2=3&p1=999');
+    render(
+      <CharacterSection
+        slot={1}
+        result={{ status: 'ready', data: { items: [], page: 999, totalPages: 42 } }}
+      />,
+    );
+
+    expect(screen.getByText('No characters on this page.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Go to first page' }));
+
+    expect(push).toHaveBeenCalledWith('/?c2=3&p1=1', { scroll: false });
+  });
+
   it('toggles a character as favorite from its card without selecting it', async () => {
     render(<CharacterSection slot={1} result={readyPage} />);
 

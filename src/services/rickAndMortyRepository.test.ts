@@ -109,12 +109,42 @@ describe('rickAndMortyRepository', () => {
     expect(requestedUrl()).toBe(`${API}/episode/2,1`);
   });
 
-  it.each([404, 500])('throws a descriptive error on a non-OK response (%i)', async (status) => {
-    fetchMock.mockResolvedValueOnce(jsonResponse({ error: 'There is nothing here' }, status));
+  it('throws a descriptive error on a non-OK response (500)', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ error: 'Internal error' }, 500));
 
     await expect(repository.getCharacters(99)).rejects.toThrow(
-      `Rick & Morty API ${status}: /character?page=99`,
+      'Rick & Morty API 500: /character?page=99',
     );
+  });
+
+  it.each([
+    ['characters', () => repository.getCharactersByIds([9999]), '/character/9999'],
+    ['episodes', () => repository.getEpisodesByIds([9999]), '/episode/9999'],
+  ])('throws a descriptive error on a 404 for %s', async (_, call, path) => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ error: 'There is nothing here' }, 404));
+
+    await expect(call()).rejects.toThrow(`Rick & Morty API 404: ${path}`);
+  });
+
+  it('returns an empty page with the real total when the page is out of range (404)', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ error: 'There is nothing here' }, 404))
+      .mockResolvedValueOnce(jsonResponse(buildPageDto([rickDto], 42)));
+
+    const result = await repository.getCharacters(999);
+
+    expect(requestedUrl(0)).toBe(`${API}/character?page=999`);
+    expect(requestedUrl(1)).toBe(`${API}/character?page=1`);
+    expect(result).toEqual({ items: [], page: 999, totalPages: 42 });
+  });
+
+  it('still throws when the first page itself is not found', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ error: 'There is nothing here' }, 404));
+
+    await expect(repository.getCharacters(1)).rejects.toThrow(
+      'Rick & Morty API 404: /character?page=1',
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('sets an explicit cache policy (next: { revalidate }) on every call', async () => {

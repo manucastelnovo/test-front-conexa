@@ -44,9 +44,21 @@ export function CharacterSection({ slot, result }: CharacterSectionProps) {
           <ErrorState message={result.message} onRetry={() => router.refresh()} />
         ) : result.data.items.length === 0 ? (
           <EmptyState
-            label="Empty page"
+            label={`Empty page · Page ${result.data.page} of ${result.data.totalPages}`}
             message="No characters on this page."
-            hint="Try the previous page."
+            hint={result.data.page > 1 ? 'This page is past the last one.' : undefined}
+            action={
+              result.data.page > 1 ? (
+                <button
+                  type="button"
+                  className={styles.firstPage}
+                  onClick={() => setPage(slot, 1)}
+                  disabled={isPending}
+                >
+                  Go to first page
+                </button>
+              ) : null
+            }
           />
         ) : (
           <>

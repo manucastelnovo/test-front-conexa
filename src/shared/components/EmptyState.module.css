@@ -26,3 +26,7 @@
   font-size: 13px;
   color: var(--po-muted);
 }
+
+.action {
+  margin-top: var(--po-2);
+}
