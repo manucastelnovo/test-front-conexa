@@ -1,5 +1,5 @@
 import type { Character, Episode, Paginated } from '@/shared/types';
-import type { CharacterRepository } from './characterRepository';
+import { CHARACTERS_PAGE_SIZE, type CharacterRepository } from './characterRepository';
 import type { CharacterDto, EpisodeDto, PageDto } from './adapters/dtos';
 import { toCharacter } from './adapters/toCharacter';
 import { toEpisode } from './adapters/toEpisode';
@@ -33,6 +33,18 @@ function isTransient(status: number): boolean {
   return status === 429 || status >= 500;
 }
 
+/** The REST API always serves 20 characters per page; the app shows `CHARACTERS_PAGE_SIZE`. */
+const API_PAGE_SIZE = 20;
+
+/**
+ * Where app page N lives in the API: its first character is at offset `(N - 1) * 10`, so app
+ * pages 1 and 2 are the two halves of API page 1, pages 3 and 4 of API page 2, and so on.
+ */
+function toApiPage(page: number): { apiPage: number; start: number } {
+  const offset = (page - 1) * CHARACTERS_PAGE_SIZE;
+  return { apiPage: Math.floor(offset / API_PAGE_SIZE) + 1, start: offset % API_PAGE_SIZE };
+}
+
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -57,9 +69,19 @@ export function createRickAndMortyRepository({
     return res.json() as Promise<T>;
   }
 
+  /**
+   * Both halves of an API page request the same URL, so the second one is served by the data
+   * cache: paging through the app costs no extra API calls. The last page may hold fewer than
+   * `CHARACTERS_PAGE_SIZE`, and a half past the end of the last API page is simply empty.
+   */
   async function getCharacterPage(page: number): Promise<Paginated<Character>> {
-    const body = await get<PageDto<CharacterDto>>(`/character?page=${page}`);
-    return { items: body.results.map(toCharacter), page, totalPages: body.info.pages };
+    const { apiPage, start } = toApiPage(page);
+    const body = await get<PageDto<CharacterDto>>(`/character?page=${apiPage}`);
+    return {
+      items: body.results.slice(start, start + CHARACTERS_PAGE_SIZE).map(toCharacter),
+      page,
+      totalPages: Math.ceil(body.info.count / CHARACTERS_PAGE_SIZE),
+    };
   }
 
   /**
@@ -77,12 +99,14 @@ export function createRickAndMortyRepository({
     /**
      * The API answers 404 for a page past the last one (e.g. a hand-edited `?p1=999`).
      * That is an empty page, not a failure: return no items plus the real total, read from page 1.
+     * A 404 on the first API page is a real failure.
      */
     async getCharacters(page: number): Promise<Paginated<Character>> {
       try {
         return await getCharacterPage(page);
       } catch (error) {
-        if (!(error instanceof ApiError) || error.status !== 404 || page <= 1) throw error;
+        const isFirstApiPage = toApiPage(page).apiPage === 1;
+        if (!(error instanceof ApiError) || error.status !== 404 || isFirstApiPage) throw error;
         const { totalPages } = await getCharacterPage(1);
         return { items: [], page, totalPages };
       }

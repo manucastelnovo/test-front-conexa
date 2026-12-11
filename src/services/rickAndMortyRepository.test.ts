@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import {
+  buildCharacterDto,
   buildPageDto,
   lawnmowerDogDto,
   mortyDto,
@@ -9,6 +10,17 @@ import {
 import { createRickAndMortyRepository, ONE_DAY } from './rickAndMortyRepository';
 
 const API = 'https://rickandmortyapi.com/api';
+
+/** One full API page: 20 characters with consecutive ids, starting at `firstId`. */
+function apiPageOfCharacters(firstId: number, size = 20) {
+  return Array.from({ length: size }, (_, index) =>
+    buildCharacterDto({ id: firstId + index, name: `Character ${firstId + index}` }),
+  );
+}
+
+function ids(result: { items: { id: number }[] }): number[] {
+  return result.items.map((character) => character.id);
+}
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -35,14 +47,13 @@ describe('rickAndMortyRepository', () => {
     return String(fetchMock.mock.calls[call]?.[0]);
   }
 
-  it('requests /character?page=N and returns a domain Paginated<Character>', async () => {
-    fetchMock.mockResolvedValueOnce(jsonResponse(buildPageDto([rickDto, mortyDto], 42)));
+  it('maps app page 1 to the first half of API page 1 and returns domain characters', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(buildPageDto([rickDto, mortyDto], 42, 826)));
 
-    const result = await repository.getCharacters(3);
+    const result = await repository.getCharacters(1);
 
-    expect(requestedUrl()).toBe(`${API}/character?page=3`);
-    expect(result.page).toBe(3);
-    expect(result.totalPages).toBe(42);
+    expect(requestedUrl()).toBe(`${API}/character?page=1`);
+    expect(result.page).toBe(1);
     expect(result.items.map((c) => c.name)).toEqual(['Rick Sanchez', 'Morty Smith']);
     expect(result.items[0]).toEqual({
       id: 1,
@@ -52,6 +63,51 @@ describe('rickAndMortyRepository', () => {
       image: `${API}/character/avatar/1.jpeg`,
       episodeIds: [1, 2, 28],
     });
+  });
+
+  it('counts pages of 10 from the total number of characters, not from the API pages', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(buildPageDto(apiPageOfCharacters(1), 42, 826)));
+
+    const result = await repository.getCharacters(1);
+
+    expect(result.totalPages).toBe(83);
+  });
+
+  it.each([
+    [1, 1, 1],
+    [2, 1, 11],
+    [3, 2, 21],
+    [4, 2, 31],
+  ])('shows app page %i as 10 characters of API page %i, starting at #%i', async (page, apiPage, firstId) => {
+    const apiFirstId = (apiPage - 1) * 20 + 1;
+    fetchMock.mockResolvedValueOnce(jsonResponse(buildPageDto(apiPageOfCharacters(apiFirstId))));
+
+    const result = await repository.getCharacters(page);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(requestedUrl()).toBe(`${API}/character?page=${apiPage}`);
+    expect(result.page).toBe(page);
+    expect(ids(result)).toEqual(Array.from({ length: 10 }, (_, index) => firstId + index));
+  });
+
+  it('returns the partial last page (826 characters: page 83 holds the last 6)', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(buildPageDto(apiPageOfCharacters(821, 6), 42, 826)));
+
+    const result = await repository.getCharacters(83);
+
+    expect(requestedUrl()).toBe(`${API}/character?page=42`);
+    expect(result).toMatchObject({ page: 83, totalPages: 83 });
+    expect(ids(result)).toEqual([821, 822, 823, 824, 825, 826]);
+  });
+
+  it('returns an empty page, without another request, for the missing half of the last API page', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(buildPageDto(apiPageOfCharacters(821, 6), 42, 826)));
+
+    const result = await repository.getCharacters(84);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(requestedUrl()).toBe(`${API}/character?page=42`);
+    expect(result).toEqual({ items: [], page: 84, totalPages: 83 });
   });
 
   it('fetches several characters in one request: /character/1,3', async () => {
@@ -114,7 +170,7 @@ describe('rickAndMortyRepository', () => {
     fetchMock.mockImplementation(async () => jsonResponse({ error: 'Internal error' }, 500));
 
     await expect(repository.getCharacters(99)).rejects.toThrow(
-      'Rick & Morty API 500: /character?page=99',
+      'Rick & Morty API 500: /character?page=50',
     );
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -178,19 +234,19 @@ describe('rickAndMortyRepository', () => {
   it('returns an empty page with the real total when the page is out of range (404)', async () => {
     fetchMock
       .mockResolvedValueOnce(jsonResponse({ error: 'There is nothing here' }, 404))
-      .mockResolvedValueOnce(jsonResponse(buildPageDto([rickDto], 42)));
+      .mockResolvedValueOnce(jsonResponse(buildPageDto([rickDto], 42, 826)));
 
     const result = await repository.getCharacters(999);
 
-    expect(requestedUrl(0)).toBe(`${API}/character?page=999`);
+    expect(requestedUrl(0)).toBe(`${API}/character?page=500`);
     expect(requestedUrl(1)).toBe(`${API}/character?page=1`);
-    expect(result).toEqual({ items: [], page: 999, totalPages: 42 });
+    expect(result).toEqual({ items: [], page: 999, totalPages: 83 });
   });
 
-  it('still throws when the first page itself is not found', async () => {
+  it.each([1, 2])('still throws when app page %i (API page 1) is not found', async (page) => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ error: 'There is nothing here' }, 404));
 
-    await expect(repository.getCharacters(1)).rejects.toThrow(
+    await expect(repository.getCharacters(page)).rejects.toThrow(
       'Rick & Morty API 404: /character?page=1',
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);

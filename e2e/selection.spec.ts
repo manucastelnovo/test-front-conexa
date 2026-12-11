@@ -47,14 +47,17 @@ test.describe('Character selection', () => {
     await page.goto('/');
     const first = characterSection(page, 1);
     const second = characterSection(page, 2);
+    const firstCards = first.getByRole('list', { name: 'Character #1 options' }).getByRole('listitem');
+    await expect(firstCards).toHaveCount(10);
 
     await first.getByRole('navigation', { name: 'Character #1 pages' })
       .getByRole('button', { name: 'Next' }).click();
 
     await expect(page).toHaveURL(/[?&]p1=2(&|$)/);
-    await expect(first.getByText('Page 2 of 42')).toBeVisible();
+    await expect(first.getByText('Page 2 of 83')).toBeVisible();
+    await expect(firstCards).toHaveCount(10);
     await expect(first.getByRole('button', { name: RICK, exact: true })).toHaveCount(0);
-    await expect(second.getByText('Page 1 of 42')).toBeVisible();
+    await expect(second.getByText('Page 1 of 83')).toBeVisible();
     await expect(second.getByRole('button', { name: RICK, exact: true })).toBeVisible();
   });
 
@@ -67,7 +70,7 @@ test.describe('Character selection', () => {
     await expect(page).toHaveURL(/[?&]p1=2(&|$)/);
     await expect(page).toHaveURL(/[?&]c1=1(&|$)/);
     await expect(page).toHaveURL(/[?&]c2=3(&|$)/);
-    await expect(characterSection(page, 1).getByText('Page 2 of 42')).toBeVisible();
+    await expect(characterSection(page, 1).getByText('Page 2 of 83')).toBeVisible();
     await expectRickAndSummerEpisodes(page);
   });
 
@@ -93,7 +96,7 @@ test.describe('Character selection', () => {
     await first.getByRole('button', { name: 'Go to first page' }).click();
 
     await expect(page).toHaveURL(/[?&]p1=1(&|$)/);
-    await expect(first.getByText('Page 1 of 42')).toBeVisible();
+    await expect(first.getByText('Page 1 of 83')).toBeVisible();
     await expect(first.getByRole('button', { name: RICK, exact: true })).toBeVisible();
   });
 });

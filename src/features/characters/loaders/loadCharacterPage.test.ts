@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createFakeRepository, FAKE_TOTAL_PAGES } from '@/test/fakeRepository';
-import { morty, rick, summer, birdperson } from '@/test/fixtures/characters';
+import { allCharacters, birdperson, morty, mrPoopybutthole, rick, summer } from '@/test/fixtures/characters';
 import { loadCharacterPage } from './loadCharacterPage';
 
 describe('loadCharacterPage', () => {
@@ -13,14 +13,25 @@ describe('loadCharacterPage', () => {
     expect(getCharacters).toHaveBeenCalledWith(2);
     expect(result).toEqual({
       status: 'ready',
-      data: { items: [summer, birdperson], page: 2, totalPages: FAKE_TOTAL_PAGES },
+      data: { items: allCharacters.slice(10, 20), page: 2, totalPages: FAKE_TOTAL_PAGES },
     });
   });
 
-  it('returns the first page with its characters', async () => {
+  it('returns the first page with its 10 characters', async () => {
     const result = await loadCharacterPage(createFakeRepository(), 1);
 
-    expect(result).toMatchObject({ status: 'ready', data: { items: [rick, morty], page: 1 } });
+    expect(result.status).toBe('ready');
+    if (result.status !== 'ready') return;
+    expect(result.data.page).toBe(1);
+    expect(result.data.items).toHaveLength(10);
+    expect(result.data.items.slice(0, 5)).toEqual([rick, morty, summer, birdperson, mrPoopybutthole]);
+  });
+
+  it('returns a partial last page', async () => {
+    const result = await loadCharacterPage(createFakeRepository(), FAKE_TOTAL_PAGES);
+
+    expect(result).toMatchObject({ status: 'ready', data: { page: 3, totalPages: 3 } });
+    expect(result.status === 'ready' && result.data.items).toHaveLength(5);
   });
 
   it("returns status 'error' (does not throw) and logs the cause when the repository fails", async () => {

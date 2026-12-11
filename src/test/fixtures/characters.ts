@@ -56,4 +56,13 @@ export const mrPoopybutthole = buildCharacter({
   episodeIds: [4],
 });
 
-export const allCharacters: Character[] = [rick, morty, summer, birdperson, mrPoopybutthole];
+const namedCharacters: Character[] = [rick, morty, summer, birdperson, mrPoopybutthole];
+
+/**
+ * The fake catalog the fake repository pages through: the named characters first, then plain
+ * fillers (ids 101+), 25 in total so there are two full pages of 10 and a partial last one.
+ */
+export const allCharacters: Character[] = [
+  ...namedCharacters,
+  ...Array.from({ length: 20 }, (_, index) => buildCharacter({ id: 101 + index })),
+];

@@ -87,6 +87,7 @@ export interface CharacterRepository {
 }
 ```
 
+- `getCharacters` returns pages of `CHARACTERS_PAGE_SIZE` (10, exported next to the port), the same on every device so `?p1&p2` mean the same everywhere. The API serves 20 per page: the REST implementation maps app page N to half of API page `ceil(N/2)` and counts `totalPages` from `info.count`. Both halves hit the same cached URL, so no extra requests.
 - `getCharactersByIds` is required: a selected character may not be on the page currently shown, and the favorites panel needs details for stored IDs.
 - Adapters (`toCharacter`, `toEpisode`) map raw API DTOs to domain types. Components never see raw API data.
 - Extract episode IDs from the character's episode URLs inside the adapter.

@@ -163,7 +163,8 @@ The repository is injected **by parameter** (`design-patterns.md` §6): loaders 
 // src/test/fakeRepository.ts
 export function createFakeRepository(overrides: Partial<CharacterRepository> = {}): CharacterRepository {
   return {
-    getCharacters: async (page) => ({ items: pageOf(page), page, totalPages: 3 }),
+    // 25 fake characters in pages of CHARACTERS_PAGE_SIZE (10): two full pages and a partial one.
+    getCharacters: async (page) => ({ items: pageOf(page), page, totalPages: FAKE_TOTAL_PAGES }),
     getCharactersByIds: async (ids) => allCharacters.filter((c) => ids.includes(c.id)),
     getEpisodesByIds: async (ids) => allEpisodes.filter((e) => ids.includes(e.id)),
     ...overrides,
@@ -238,7 +239,9 @@ it('splits partial overlap into onlyA, shared and onlyB', () => {
 
 `src/services/rickAndMortyRepository.test.ts`. Here, and only here, stub `fetch` (`vi.stubGlobal('fetch', ...)`): the repository is the one place that knows HTTP.
 
-- [ ] requests `/character?page=N` and returns a domain `Paginated<Character>`
+- [ ] maps app page N (10 characters) to half of API page `ceil(N/2)` (20 characters) and returns a domain `Paginated<Character>`
+- [ ] counts `totalPages` from `info.count` in pages of 10; returns the partial last page, and an empty page for a half past the end
+- [ ] returns an empty page with the real total for a page out of range (API 404)
 - [ ] fetches several characters in **one** request: `/character/1,3`
 - [ ] fetches several episodes in **one** request: `/episode/1,2,3`
 - [ ] handles the single-item case for characters and episodes (the API returns an object, not an array)
