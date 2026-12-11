@@ -5,17 +5,16 @@ import styles from './CharacterList.module.css';
 interface CharacterListProps {
   characters: Character[];
   label: string;
-  /** `index` is the position on the page, e.g. to load the first, above-the-fold images eagerly. */
-  renderCard: (character: Character, index: number) => ReactNode;
+  renderCard: (character: Character) => ReactNode;
 }
 
 /** Two-column grid of cards inside a fixed-height, internally scrolling area. */
 export function CharacterList({ characters, label, renderCard }: CharacterListProps) {
   return (
     <ul className={styles.grid} aria-label={label}>
-      {characters.map((character, index) => (
+      {characters.map((character) => (
         <li key={character.id} className={styles.item}>
-          {renderCard(character, index)}
+          {renderCard(character)}
         </li>
       ))}
     </ul>

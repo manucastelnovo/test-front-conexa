@@ -14,8 +14,6 @@ interface CharacterCardProps {
   disabledReason?: string;
   /** Extra action rendered next to (never inside) the select button, e.g. a favorite toggle. */
   action?: ReactNode;
-  /** Above the fold on load (first cards of a page): skip lazy loading and fetch it first. */
-  eager?: boolean;
 }
 
 export function CharacterCard({
@@ -25,7 +23,6 @@ export function CharacterCard({
   accent = 'first',
   disabledReason,
   action,
-  eager = false,
 }: CharacterCardProps) {
   const id = useId();
   const metaId = `${id}-meta`;
@@ -48,8 +45,6 @@ export function CharacterCard({
         alt=""
         width={96}
         height={96}
-        loading={eager ? 'eager' : 'lazy'}
-        fetchPriority={eager ? 'high' : undefined}
       />
       <div className={styles.body}>
         <button

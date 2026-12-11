@@ -22,9 +22,6 @@ interface CharacterSectionProps {
   result: CharacterPageResult;
 }
 
-/** Cards whose images are visible on load (the first row), fetched eagerly for a faster LCP. */
-const EAGER_CARDS = 2;
-
 /**
  * Mono header line: what this column holds. The name is only known when the selected card is on
  * the page being shown; otherwise the id is enough (the episodes matchup shows the full name).
@@ -86,10 +83,9 @@ export function CharacterSection({ slot, result }: CharacterSectionProps) {
               key={result.data.page}
               characters={result.data.items}
               label={`Character #${slot} options`}
-              renderCard={(character, index) => (
+              renderCard={(character) => (
                 <CharacterCard
                   character={character}
-                  eager={index < EAGER_CARDS}
                   accent={accent}
                   selected={character.id === selectedId}
                   disabledReason={
