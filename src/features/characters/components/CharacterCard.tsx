@@ -56,18 +56,19 @@ export function CharacterCard({
           disabled={disabled}
           onClick={() => onSelect(character)}
         >
-          {character.name}
+          {/* One line, so every card has the same height; the full name stays in the DOM and tooltip. */}
+          <span className={styles.name} title={character.name}>
+            {character.name}
+          </span>
         </button>
         <span id={metaId} className={styles.meta}>
           <StatusBadge status={character.status} />
           {` - ${character.species}`}
         </span>
-        {disabled ? (
-          <span id={reasonId} className={styles.tag}>
-            {disabledReason}
-          </span>
-        ) : null}
-        {selected ? <span className={styles.tag}>Selected</span> : null}
+        {/* Always rendered: the slot keeps its space, so selecting never reflows the card. */}
+        <span id={disabled ? reasonId : undefined} className={styles.tag}>
+          {disabledReason ?? (selected ? 'Selected' : null)}
+        </span>
       </div>
       {action ? <div className={styles.action}>{action}</div> : null}
     </div>

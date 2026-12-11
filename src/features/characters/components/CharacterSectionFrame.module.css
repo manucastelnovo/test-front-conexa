@@ -14,7 +14,10 @@
     var(--po-surface);
 }
 
-/* One decoration: a circle in the column's accent, cut off in the top-right corner. */
+/*
+ * One decoration: a circle in the column's accent, cut off in a corner where it never reaches
+ * the cards. Each column uses a different corner so the two panels don't mirror each other.
+ */
 .root::before {
   content: '';
   position: absolute;
@@ -28,6 +31,14 @@
 }
 
 .root[data-accent='lime']::before {
+  /* From the bottom-left corner: up a third of the panel's height, right a quarter of its width. */
+  top: auto;
+  right: auto;
+  /* Twice the size of the #2 circle; offsets doubled so it keeps the same anchor point. */
+  bottom: calc(100% / 3 - 124px);
+  left: calc(25% - 68px);
+  width: 248px;
+  height: 248px;
   background: var(--po-lime);
 }
 

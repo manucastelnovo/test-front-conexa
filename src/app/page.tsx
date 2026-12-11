@@ -37,7 +37,12 @@ export default async function Home({ searchParams }: HomeProps) {
         </Suspense>
       </div>
 
-      <Suspense fallback={<EpisodesSectionSkeleton />}>
+      {/*
+        Keyed by the pair: a new pair is a new boundary, so its skeleton shows right away.
+        Without the key, the selection transition would hold the whole page (and keep the
+        clicked column dimmed) until the uncached episode comparison finished loading.
+      */}
+      <Suspense key={`${selection.c1}-${selection.c2}`} fallback={<EpisodesSectionSkeleton />}>
         <EpisodesColumn c1={selection.c1} c2={selection.c2} />
       </Suspense>
     </div>

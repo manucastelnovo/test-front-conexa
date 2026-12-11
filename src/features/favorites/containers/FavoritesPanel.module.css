@@ -41,6 +41,10 @@
   color: var(--po-lime);
 }
 
+.count[data-hydrated='false'] {
+  visibility: hidden;
+}
+
 .root > :last-child {
   min-width: 0;
 }

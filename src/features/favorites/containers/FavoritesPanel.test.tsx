@@ -127,6 +127,7 @@ describe('FavoritesPanel', () => {
     expect(html).toContain('Favorites');
     expect(html).not.toContain('Rick Sanchez');
     expect(html).not.toContain('No favorites yet');
-    expect(html).not.toContain('Loading favorites');
+    // The slot is reserved with a skeleton, so hydrating does not shift the layout.
+    expect(html).toContain('Loading favorites');
   });
 });

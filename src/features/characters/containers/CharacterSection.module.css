@@ -1,4 +1,5 @@
 .body {
+  container: character-column / inline-size;
   display: grid;
   gap: var(--po-4);
   min-width: 0;
@@ -6,6 +7,8 @@
 }
 
 .body[data-pending='true'] {
+  /* Only a slow navigation dims the column: a quick one finishes before the delay and never blinks. */
+  transition-delay: 0.3s;
   opacity: 0.55;
   pointer-events: none;
 }

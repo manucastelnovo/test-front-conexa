@@ -36,10 +36,16 @@ export function FavoritesPanel({ repository }: FavoritesPanelProps) {
         <h2 id={titleId} className={styles.title}>
           Favorites
         </h2>
-        {hydrated ? <span className={styles.count}>{String(ids.length).padStart(2, '0')}</span> : null}
+        {/* Before hydration the count keeps its width hidden, so the label never slides over. */}
+        <span className={styles.count} data-hydrated={hydrated} aria-hidden={!hydrated}>
+          {String(ids.length).padStart(2, '0')}
+        </span>
       </header>
 
-      {!hydrated ? null : ids.length === 0 ? (
+      {/* The pre-hydration skeleton holds the same slot as every other state. */}
+      {!hydrated ? (
+        <Skeleton label="Loading favorites" count={1} variant="chip" />
+      ) : ids.length === 0 ? (
         <p className={styles.empty}>
           <span className={styles.emptyTitle}>No favorites yet.</span>{' '}
           <span className={styles.emptyHint}>Star a card to pin it here.</span>

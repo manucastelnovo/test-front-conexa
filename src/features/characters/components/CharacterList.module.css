@@ -13,7 +13,8 @@
   min-width: 0;
 }
 
-@media (max-width: 560px) {
+/* Sized by the column, not the viewport: a narrow column gets one card per row so names fit. */
+@container character-column (max-width: 560px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
     max-height: 520px;

@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useMemo, useTransition } from 'react';
+import { useCallback, useMemo, useOptimistic, useTransition } from 'react';
 import { parseSelection, type Selection } from '../domain/parseSelection';
 
 export type Slot = 1 | 2;
@@ -26,10 +26,13 @@ export function useSelectedCharacters(): SelectedCharacters {
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
 
-  const selection = useMemo(
+  const committed = useMemo(
     () => parseSelection(Object.fromEntries(searchParams.entries())),
     [searchParams],
   );
+  // Shows the next URL state the moment it is requested; React drops it once the
+  // navigation commits (or reverts it if the navigation never lands).
+  const [selection, setOptimisticSelection] = useOptimistic(committed);
 
   const navigate = useCallback(
     (update: (params: URLSearchParams) => void) => {
@@ -37,10 +40,11 @@ export function useSelectedCharacters(): SelectedCharacters {
       update(next);
       const query = next.toString();
       startTransition(() => {
+        setOptimisticSelection(parseSelection(Object.fromEntries(next.entries())));
         router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
       });
     },
-    [pathname, router, searchParams],
+    [pathname, router, searchParams, setOptimisticSelection],
   );
 
   const select = useCallback(
