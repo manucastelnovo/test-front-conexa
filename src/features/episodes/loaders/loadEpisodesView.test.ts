@@ -176,4 +176,15 @@ describe('loadEpisodesView', () => {
     });
     expect(consoleWarn).toHaveBeenCalledWith(expect.stringContaining('3'));
   });
+
+  it('treats the same character on both sides as Character #2 missing, without any request', async () => {
+    const repository = createFakeRepository();
+    const getCharactersByIds = vi.spyOn(repository, 'getCharactersByIds');
+
+    await expect(loadEpisodesView(repository, rick.id, rick.id)).resolves.toEqual({
+      status: 'missing',
+      missing: ['c2'],
+    });
+    expect(getCharactersByIds).not.toHaveBeenCalled();
+  });
 });

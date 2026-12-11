@@ -85,4 +85,13 @@ describe('useSelectedCharacters', () => {
 
     expect(push).not.toHaveBeenCalled();
   });
+
+  it.each([0, -1, 2.5, Number.NaN])('setPage ignores the invalid page %s', (page) => {
+    setSearchParams('c1=1&p1=3');
+    const { result } = renderHook(() => useSelectedCharacters());
+
+    act(() => result.current.setPage(1, page));
+
+    expect(push).not.toHaveBeenCalled();
+  });
 });

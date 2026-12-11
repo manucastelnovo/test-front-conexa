@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   FAVORITES_STORAGE_KEY,
   migrateFavorites,
@@ -62,5 +62,32 @@ describe('migrateFavorites', () => {
 
   it('falls back to no favorites for an unknown shape', () => {
     expect(migrateFavorites('garbage', 0)).toEqual({ characterIds: [] });
+  });
+});
+
+describe('useFavoritesStore on the server (no window)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  it('keeps the persist API and works without touching localStorage', async () => {
+    localStorage.setItem(
+      FAVORITES_STORAGE_KEY,
+      JSON.stringify({ state: { characterIds: [2, 3] }, version: 1 }),
+    );
+    vi.stubGlobal('window', undefined);
+    vi.resetModules();
+    const server = await import('./useFavoritesStore');
+
+    await server.useFavoritesStore.persist.rehydrate();
+    server.useFavoritesStore.getState().toggle(9);
+
+    // The server store never reads the browser's favorites nor writes them.
+    expect(server.useFavoritesStore.getState().characterIds).toEqual([9]);
+    expect(JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY) ?? 'null')).toEqual({
+      state: { characterIds: [2, 3] },
+      version: 1,
+    });
   });
 });
