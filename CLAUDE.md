@@ -32,8 +32,8 @@ Stack: Next.js 16.5 (App Router, Turbopack) · React 19 · TypeScript strict · 
 
 ## UI conventions
 
-- Only `--po-*` CSS variables from `src/app/globals.css` (Pastel Ops). Color = meaning: Character #1 lime, Character #2 coral, shared lilac; status Alive mint / Dead coral / unknown line.
-- Mono uppercase for metadata labels, grotesque for content. Text on pastel is always `--po-ink` (AA contrast; `--po-muted` is `#66635B` on purpose).
+- Only `--po-*` CSS variables from `src/app/globals.css` (Pastel Ops layout, Rick & Morty palette). Color = meaning, through role tokens: `--po-first` (Character #1, cyan like Rick's hair), `--po-second` (Character #2, yellow), `--po-shared` (shared episodes, lime), each with a `-tint`. Components use the role tokens, never the raw color, so recoloring is one line in `globals.css`; `data-accent` values are `first` / `second` / `shared`. Status Alive `mint` / Dead `danger` / unknown `line`; error panels `red`. Ink is deep space navy.
+- Mono uppercase for metadata labels, grotesque for content. Text on accents is always `--po-ink` (AA contrast; `--po-muted` is `#536170` on purpose).
 - No layout shift: every state keeps the same footprint. Character cards are a fixed 98px (tag slot always rendered, selected = `outline`), the character skeleton mirrors the loaded list, the episodes body and its lead row (waiting banner / skeleton placeholder / `Matchup`) have fixed heights, and the favorites panel reserves its slot before hydration. Keep this when touching those areas.
 - Favorites list: `#1`/`#2` buttons are gray; only the slot holding the character is pressed and colored (lime/coral), the other side is disabled, and clicking the pressed slot clears it. Picking keeps the popover open (it closes with Escape, an outside click or the deck).
 - Accessibility is tested (axe in E2E): keep `aria-pressed` on cards, `<section aria-labelledby>` per section, and the exact section titles and accessible names. E2E specs depend on them; if you rename UI copy, update `e2e/` and component tests together.

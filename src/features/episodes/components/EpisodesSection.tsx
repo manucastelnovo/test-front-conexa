@@ -22,7 +22,7 @@ function countLabel(count: number): string {
   return `${String(count).padStart(2, '0')} ${count === 1 ? 'episode' : 'episodes'}`;
 }
 
-type ColumnAccent = 'lime' | 'lilac' | 'coral';
+type ColumnAccent = 'first' | 'shared' | 'second';
 
 interface EpisodeColumnProps {
   title: string;
@@ -92,17 +92,17 @@ export function EpisodesSection({ view, onRetry }: EpisodesSectionProps) {
           <div className={styles.columns} aria-hidden="true">
             <ColumnPreview
               title="Character #1 - Only Episodes"
-              accent="lime"
+              accent="first"
               note={waitingNote('c1', view.missing)}
             />
             <ColumnPreview
               title="Character #1 & Character #2 - Shared Episodes"
-              accent="lilac"
+              accent="shared"
               note={view.missing.length === 2 ? 'Waiting for both' : waitingNote(view.missing[0], view.missing)}
             />
             <ColumnPreview
               title="Character #2 - Only Episodes"
-              accent="coral"
+              accent="second"
               note={waitingNote('c2', view.missing)}
             />
           </div>
@@ -130,21 +130,21 @@ export function EpisodesSection({ view, onRetry }: EpisodesSectionProps) {
           <EpisodeColumn
             title="Character #1 - Only Episodes"
             subtitle={first.name}
-            accent="lime"
+            accent="first"
             episodes={view.onlyA}
             emptyMessage={`No episodes with only ${first.name}.`}
           />
           <EpisodeColumn
             title="Character #1 & Character #2 - Shared Episodes"
             subtitle="Both"
-            accent="lilac"
+            accent="shared"
             episodes={view.shared}
             emptyMessage="No episodes shared by both characters."
           />
           <EpisodeColumn
             title="Character #2 - Only Episodes"
             subtitle={second.name}
-            accent="coral"
+            accent="second"
             episodes={view.onlyB}
             emptyMessage={`No episodes with only ${second.name}.`}
           />

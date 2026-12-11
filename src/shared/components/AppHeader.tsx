@@ -16,10 +16,10 @@ export function AppHeader({ productName, tagline, actions }: AppHeaderProps) {
       <div className={styles.brand}>
         <p className={styles.logo}>
           <span className={styles.logoMark} aria-hidden="true">
-            <span data-tone="lime" />
-            <span data-tone="lilac" />
-            <span data-tone="lilac" />
-            <span data-tone="coral" />
+            <span data-tone="first" />
+            <span data-tone="shared" />
+            <span data-tone="shared" />
+            <span data-tone="second" />
           </span>
           {productName}
         </p>

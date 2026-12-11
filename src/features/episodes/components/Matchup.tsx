@@ -35,7 +35,7 @@ interface MatchupProps {
   second: Character;
 }
 
-/** The two compared characters, #1 (lime) versus #2 (coral), on top of the episode lists. */
+/** The two compared characters, #1 versus #2 (role colors `--po-first` / `--po-second`), on top of the episode lists. */
 export function Matchup({ first, second }: MatchupProps) {
   return (
     // biome-ignore lint/a11y/useSemanticElements: <fieldset> is for form controls; this only groups two summaries.

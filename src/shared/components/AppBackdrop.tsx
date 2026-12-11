@@ -13,8 +13,8 @@ export function AppBackdrop() {
         <circle cx="50" cy="73" r="25" />
         <circle cx="27" cy="50" r="25" />
       </svg>
-      <span className={styles.lilac} />
-      <span className={styles.coral} />
+      <span className={styles.yellow} />
+      <span className={styles.cyan} />
       <span className={styles.lime} />
       <svg className={styles.squiggle} viewBox="0 0 120 40" fill="none" aria-hidden="true">
         <path d="M2 20c10 0 10-14 20-14s10 28 20 28 10-28 20-28 10 28 20 28 10-28 20-28 8 10 16 10" />

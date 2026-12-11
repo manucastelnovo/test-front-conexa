@@ -21,16 +21,16 @@
 }
 
 /* Selected: accent background plus one decoration, a tint circle cut off in the corner. */
-.root[data-selected='true'][data-accent='lime'] {
+.root[data-selected='true'][data-accent='first'] {
   background:
-    radial-gradient(circle at 100% 100%, var(--po-lime-tint) 0 38px, transparent 38.5px),
-    var(--po-lime);
+    radial-gradient(circle at 100% 100%, var(--po-first-tint) 0 38px, transparent 38.5px),
+    var(--po-first);
 }
 
-.root[data-selected='true'][data-accent='coral'] {
+.root[data-selected='true'][data-accent='second'] {
   background:
-    radial-gradient(circle at 100% 100%, var(--po-coral-tint) 0 38px, transparent 38.5px),
-    var(--po-coral);
+    radial-gradient(circle at 100% 100%, var(--po-second-tint) 0 38px, transparent 38.5px),
+    var(--po-second);
 }
 
 .root[data-disabled='true'] {

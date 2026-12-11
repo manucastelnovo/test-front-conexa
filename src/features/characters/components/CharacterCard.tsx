@@ -4,13 +4,13 @@ import { StatusBadge } from '@/shared/components';
 import type { Character } from '@/shared/types';
 import styles from './CharacterCard.module.css';
 
-export type CardAccent = 'lime' | 'coral';
+export type CardAccent = 'first' | 'second';
 
 interface CharacterCardProps {
   character: Character;
   selected: boolean;
   onSelect: (character: Character) => void;
-  /** Side color used when the card is selected (#1 lime, #2 coral). */
+  /** Side color used when the card is selected (`--po-first` / `--po-second`). */
   accent?: CardAccent;
   /** When set, the card is disabled and this text explains why. */
   disabledReason?: string;
@@ -22,7 +22,7 @@ export function CharacterCard({
   character,
   selected,
   onSelect,
-  accent = 'lime',
+  accent = 'first',
   disabledReason,
   action,
 }: CharacterCardProps) {

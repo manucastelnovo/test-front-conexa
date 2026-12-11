@@ -39,40 +39,40 @@
   border-radius: 50%;
 }
 
-.column[data-accent='lime'] .columnHeader {
-  background: var(--po-lime);
+.column[data-accent='first'] .columnHeader {
+  background: var(--po-first);
 }
-.column[data-accent='lime'] .columnHeader::after {
+.column[data-accent='first'] .columnHeader::after {
   /* Rising from the bottom edge, a little past the middle. */
   top: auto;
   right: auto;
   bottom: -40px;
   left: 56%;
-  background: var(--po-lime-tint);
+  background: var(--po-first-tint);
 }
 
-.column[data-accent='lilac'] .columnHeader {
-  background: var(--po-lilac);
+.column[data-accent='shared'] .columnHeader {
+  background: var(--po-shared);
 }
-.column[data-accent='lilac'] .columnHeader::after {
+.column[data-accent='shared'] .columnHeader::after {
   /* Cut by the top edge, toward the center. */
   top: -12px;
   right: auto;
   left: 32%;
   width: 22px;
   height: 22px;
-  border: 1.5px solid rgb(17 17 17 / 0.3);
+  border: 1.5px solid color-mix(in srgb, var(--po-ink) 30%, transparent);
   box-shadow:
-    0 0 0 9px var(--po-lilac),
-    0 0 0 10.5px rgb(17 17 17 / 0.3),
-    0 0 0 19px var(--po-lilac),
-    0 0 0 20.5px rgb(17 17 17 / 0.3);
+    0 0 0 9px var(--po-shared),
+    0 0 0 10.5px color-mix(in srgb, var(--po-ink) 30%, transparent),
+    0 0 0 19px var(--po-shared),
+    0 0 0 20.5px color-mix(in srgb, var(--po-ink) 30%, transparent);
 }
 
-.column[data-accent='coral'] .columnHeader {
-  background: var(--po-coral);
+.column[data-accent='second'] .columnHeader {
+  background: var(--po-second);
 }
-.column[data-accent='coral'] .columnHeader::after {
+.column[data-accent='second'] .columnHeader::after {
   /* Low on the right, slightly tilted. */
   top: auto;
   right: 22px;
@@ -81,7 +81,7 @@
   width: 64px;
   height: 22px;
   border-radius: 0;
-  background: var(--po-coral-tint);
+  background: var(--po-second-tint);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 22'%3E%3Cpath d='M3 11c5 0 5-7 10-7s5 14 10 14 5-14 10-14 5 14 10 14 5-14 10-14 5 7 8 7' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E")
     center / contain no-repeat;
 }

@@ -71,8 +71,8 @@
   background: var(--po-mint);
 }
 
-.layer[data-tone='lilac'] {
-  background: var(--po-lilac);
+.layer[data-tone='yellow'] {
+  background: var(--po-yellow);
 }
 
 .layer[data-depth='1'] {

@@ -12,7 +12,7 @@ interface CharacterSectionSkeletonProps {
  */
 export function CharacterSectionSkeleton({ slot }: CharacterSectionSkeletonProps) {
   return (
-    <CharacterSectionFrame slot={slot} accent={slot === 1 ? 'lime' : 'coral'} meta="Loading">
+    <CharacterSectionFrame slot={slot} accent={slot === 1 ? 'first' : 'second'} meta="Loading">
       <div className={styles.body}>
         <div className={styles.list}>
           <Skeleton label={`Loading Character #${slot} list`} count={12} variant="card" />

@@ -6,7 +6,7 @@
   padding: var(--po-8);
   border: var(--po-stroke);
   border-radius: var(--po-r-lg);
-  background: var(--po-coral);
+  background: var(--po-red);
 }
 
 .label {

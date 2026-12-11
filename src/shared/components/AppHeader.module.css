@@ -30,7 +30,7 @@
   line-height: 1.1;
 }
 
-/* Lime (#1) and coral (#2) meet in lilac (shared): the app's color legend as a logo. */
+/* #1 and #2 meet in the shared color: the app's color legend as a logo. */
 .logoMark {
   display: grid;
   grid-template-columns: repeat(2, 10px);
@@ -44,16 +44,16 @@
   border: 1px solid var(--po-ink);
 }
 
-.logoMark [data-tone='lime'] {
-  background: var(--po-lime);
+.logoMark [data-tone='first'] {
+  background: var(--po-first);
 }
 
-.logoMark [data-tone='coral'] {
-  background: var(--po-coral);
+.logoMark [data-tone='second'] {
+  background: var(--po-second);
 }
 
-.logoMark [data-tone='lilac'] {
-  background: var(--po-lilac);
+.logoMark [data-tone='shared'] {
+  background: var(--po-shared);
 }
 
 .end {

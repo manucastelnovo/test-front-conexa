@@ -21,11 +21,11 @@ function backLayerTones(characters: Character[]) {
 
 describe('FavoritesStack', () => {
   // Newest first, as the panel passes them.
-  it('shows lilac in the middle and mint at the back with three favorites', () => {
-    expect(backLayerTones([summer, morty, rick])).toEqual(['lilac', 'mint']);
+  it('shows yellow in the middle and mint at the back with three favorites', () => {
+    expect(backLayerTones([summer, morty, rick])).toEqual(['yellow', 'mint']);
   });
 
-  it('swaps the back tones when the fourth favorite pushes lilac to the back', () => {
-    expect(backLayerTones([birdperson, summer, morty, rick])).toEqual(['mint', 'lilac']);
+  it('swaps the back tones when the fourth favorite pushes yellow to the back', () => {
+    expect(backLayerTones([birdperson, summer, morty, rick])).toEqual(['mint', 'yellow']);
   });
 });

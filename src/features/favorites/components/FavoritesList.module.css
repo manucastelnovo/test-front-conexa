@@ -56,12 +56,12 @@
 /* Only the slot that holds this character takes its color. */
 .use[data-slot='1'][aria-pressed='true'] {
   border-color: var(--po-ink);
-  background: var(--po-lime);
+  background: var(--po-first);
 }
 
 .use[data-slot='2'][aria-pressed='true'] {
   border-color: var(--po-ink);
-  background: var(--po-coral);
+  background: var(--po-second);
 }
 
 .use:disabled {

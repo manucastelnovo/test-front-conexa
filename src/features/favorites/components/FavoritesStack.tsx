@@ -16,7 +16,7 @@ export const MAX_STACK_LAYERS = 3;
  * Back layers alternate these tones by the order favorites were added (oldest first), so the
  * color travels with its card: each new favorite pushes the previous tones one layer back.
  */
-const LAYER_TONES = ['mint', 'lilac'] as const;
+const LAYER_TONES = ['mint', 'yellow'] as const;
 
 interface FavoritesStackProps {
   /** Newest first: the first one is the card on top of the deck. */

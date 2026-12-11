@@ -252,7 +252,7 @@ Every async section handles 4 states: `loading` → `error` → `empty` → `rea
 | `empty` | Guidance text ("Select a character in Character #2", "No shared episodes"). |
 | `ready` | The content. During navigation, `useTransition` dims the section instead of showing skeletons again. |
 
-- Status badge (`StatusBadge`), using the Pastel Ops palette: Alive = mint, Dead = coral, unknown = `--po-line`. Exposed as text and `data-status`, never by color alone.
+- Status badge (`StatusBadge`), using the Pastel Ops palette: Alive = mint, Dead = danger, unknown = `--po-line`. Exposed as text and `data-status`, never by color alone.
 - Responsive layout: two columns on desktop, stacked on mobile.
 - Accessible: semantic HTML, `button` for selectable cards, `aria-pressed` for selected, `<section aria-labelledby>` for every section, visible focus.
 

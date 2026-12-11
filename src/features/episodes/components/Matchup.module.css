@@ -19,13 +19,13 @@
 }
 
 .contender[data-slot='1'] {
-  background: var(--po-lime);
+  background: var(--po-first);
 }
 
 .contender[data-slot='2'] {
   flex-direction: row-reverse;
   text-align: right;
-  background: var(--po-coral);
+  background: var(--po-second);
 }
 
 .avatar {

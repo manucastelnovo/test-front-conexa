@@ -33,7 +33,7 @@ export function CharacterSection({ slot, result }: CharacterSectionProps) {
   const otherSlot: Slot = slot === 1 ? 2 : 1;
   const selectedId = slot === 1 ? selection.c1 : selection.c2;
   const otherId = slot === 1 ? selection.c2 : selection.c1;
-  const accent = slot === 1 ? 'lime' : 'coral';
+  const accent = slot === 1 ? 'first' : 'second';
 
   const handleSelect = (character: Character) => {
     if (character.id === selectedId) clear(slot);
