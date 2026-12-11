@@ -1,0 +1,80 @@
+.columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--po-4);
+  align-items: start;
+}
+
+.column {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border: var(--po-stroke);
+  border-radius: var(--po-r-lg);
+  background: var(--po-surface-2);
+}
+
+.columnHeader {
+  position: relative;
+  display: grid;
+  gap: var(--po-1);
+  padding: var(--po-4) var(--po-5);
+  overflow: hidden;
+  border-bottom: var(--po-stroke);
+}
+
+/* One decoration per card: a tint circle cut off in the corner. */
+.columnHeader::after {
+  content: '';
+  position: absolute;
+  top: -28px;
+  right: -20px;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+}
+
+.column[data-accent='lime'] .columnHeader {
+  background: var(--po-lime);
+}
+.column[data-accent='lime'] .columnHeader::after {
+  background: var(--po-lime-tint);
+}
+
+.column[data-accent='lilac'] .columnHeader {
+  background: var(--po-lilac);
+}
+.column[data-accent='lilac'] .columnHeader::after {
+  background: var(--po-lilac-tint);
+}
+
+.column[data-accent='coral'] .columnHeader {
+  background: var(--po-coral);
+}
+.column[data-accent='coral'] .columnHeader::after {
+  background: var(--po-coral-tint);
+}
+
+.count {
+  position: relative;
+  z-index: 1;
+  font: 500 11px var(--po-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--po-ink);
+}
+
+.columnTitle {
+  position: relative;
+  z-index: 1;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 1023px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

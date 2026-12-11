@@ -1,0 +1,26 @@
+.root {
+  padding: var(--po-2) var(--po-3);
+  border-radius: var(--po-r-sm);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--po-ink-2);
+}
+
+.root:nth-child(odd) {
+  background: var(--po-surface);
+}
+
+.code {
+  font: 500 12px var(--po-mono);
+  letter-spacing: 0.04em;
+  color: var(--po-ink);
+}
+
+.name {
+  font-weight: 600;
+  color: var(--po-ink);
+}
+
+.date {
+  font-style: italic;
+}

@@ -1,0 +1,18 @@
+.list {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding: var(--po-2);
+  overscroll-behavior: contain;
+}
+
+.empty {
+  margin: var(--po-2);
+  padding: var(--po-5) var(--po-4);
+  border: 1px dashed var(--po-muted);
+  border-radius: var(--po-r-md);
+  font-size: 13px;
+  color: var(--po-ink-2);
+}
