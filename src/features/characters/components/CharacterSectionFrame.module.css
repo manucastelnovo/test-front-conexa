@@ -9,9 +9,7 @@
   padding: var(--po-5);
   border: 1px solid var(--po-line);
   border-radius: var(--po-r-lg);
-  background:
-    radial-gradient(var(--po-dot) 1px, transparent 1px) 0 0 / 16px 16px,
-    var(--po-surface);
+  background: var(--po-dot-grid), var(--po-surface);
 }
 
 /*

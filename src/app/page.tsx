@@ -1,16 +1,11 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { CharacterColumn, CharacterSectionSkeleton } from '@/features/characters';
-import {
-  EPISODES_ANCHOR_ID,
-  EpisodesColumn,
-  EpisodesSectionSkeleton,
-  getMatchupMetadata,
-  JumpToEpisodesButton,
-} from '@/features/episodes';
+import { EpisodesColumn, EpisodesSectionSkeleton, getMatchupMetadata } from '@/features/episodes';
 import { FavoritesPanel } from '@/features/favorites';
-import { FlightDivider, PageIntro } from '@/shared/components';
+import { FlightDivider, PageIntro, SectionJumpButton } from '@/shared/components';
 import { PRODUCT_NAME, PRODUCT_TAGLINE } from '@/shared/constants/brand';
+import { JUMP_SECTIONS, SECTION_IDS } from '@/shared/constants/sections';
 import { parseSelection, type SearchParamsRecord } from '@/features/selection';
 import styles from './page.module.css';
 
@@ -46,13 +41,18 @@ export default async function Home({ searchParams }: HomeProps) {
         <FlightDivider />
       </div>
 
+      {/* Stable wrappers (outside the boundaries) are the anchors the jump shortcut uses. */}
       <div className={styles.characters}>
-        <Suspense fallback={<CharacterSectionSkeleton slot={1} />}>
-          <CharacterColumn slot={1} page={selection.p1} />
-        </Suspense>
-        <Suspense fallback={<CharacterSectionSkeleton slot={2} />}>
-          <CharacterColumn slot={2} page={selection.p2} />
-        </Suspense>
+        <div id={SECTION_IDS.first} className={styles.anchor}>
+          <Suspense fallback={<CharacterSectionSkeleton slot={1} />}>
+            <CharacterColumn slot={1} page={selection.p1} />
+          </Suspense>
+        </div>
+        <div id={SECTION_IDS.second} className={styles.anchor}>
+          <Suspense fallback={<CharacterSectionSkeleton slot={2} />}>
+            <CharacterColumn slot={2} page={selection.p2} />
+          </Suspense>
+        </div>
       </div>
 
       {/*
@@ -61,14 +61,14 @@ export default async function Home({ searchParams }: HomeProps) {
         clicked column dimmed) until the uncached episode comparison finished loading.
         The wrapper around it is stable: the jump shortcut observes and scrolls to it.
       */}
-      <div id={EPISODES_ANCHOR_ID} className={styles.episodes}>
+      <div id={SECTION_IDS.episodes} className={styles.anchor}>
         <Suspense key={`${selection.c1}-${selection.c2}`} fallback={<EpisodesSectionSkeleton />}>
           <EpisodesColumn c1={selection.c1} c2={selection.c2} />
         </Suspense>
       </div>
 
       {/* Rendered once, outside the keyed boundary, so a new pair never remounts it. */}
-      <JumpToEpisodesButton />
+      <SectionJumpButton sections={JUMP_SECTIONS} />
     </div>
   );
 }

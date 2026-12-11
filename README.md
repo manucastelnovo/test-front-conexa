@@ -27,7 +27,7 @@ Pick one character in each column and see which episodes only the first appears 
 - **Optimistic selection:** a clicked card is selected instantly (`useOptimistic`) while the server renders the new comparison.
 - **A sensible start:** a bare `/` opens with Rick Sanchez as Character #1; clearing him never brings him back.
 - **Zero layout shift:** every state (waiting, loading, error, loaded) keeps the same footprint; CLS is 0 in Lighthouse.
-- **Jump to episodes on phones:** a floating button takes stacked layouts straight to the lists.
+- **Section jump on phones:** a floating button always points to the next section (Character #2 → Episodes → back to Character #1), so stacked layouts never need long scrolls.
 - **Vercel Speed Insights** for real-user Web Vitals, and **CI** (lint, typecheck, unit with coverage thresholds, E2E) on every push.
 
 ## Getting started

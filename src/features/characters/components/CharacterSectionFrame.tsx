@@ -22,7 +22,8 @@ export function CharacterSectionFrame({ slot, meta, children, ref }: CharacterSe
           {/* One line: a long character name ellipsizes instead of growing the header. */}
           <span className={styles.metaText}>{`0${slot} · ${meta}`}</span>
         </p>
-        <h2 id={titleId} className={styles.title}>
+        {/* Focusable by script only: the section jump shortcut moves focus here. */}
+        <h2 id={titleId} className={styles.title} tabIndex={-1}>
           {`Character #${slot}`}
         </h2>
       </header>

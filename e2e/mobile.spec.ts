@@ -33,21 +33,34 @@ test.describe('Mobile layout', () => {
   });
 });
 
-test.describe('Jump to episodes', () => {
-  test('floats on phones and brings the Episodes title into view', async ({ page, isMobile }) => {
+test.describe('Section jump button', () => {
+  test('cycles through Character #2, Episodes and back to Character #1 on phones', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'Mobile-only shortcut');
     await page.goto('/?c1=1&c2=3');
-    const jump = page.getByRole('button', { name: 'Go to episodes' });
-    const title = page.getByRole('heading', { name: 'Episodes', exact: true, level: 2 });
+    await expectRickAndSummerEpisodes(page);
+    const heading = (name: string) => page.getByRole('heading', { name, exact: true, level: 2 });
 
-    await expect(jump).toBeVisible();
-    await expect(title).not.toBeInViewport();
-    await jump.click();
+    // At the top the user is on (or above) Character #1: the next stop is Character #2.
+    const toSecond = page.getByRole('button', { name: 'Go to Character #2' });
+    await expect(toSecond).toBeVisible();
+    await expect(toSecond).toContainText('Character #2');
+    await toSecond.click();
+    await expect(heading('Character #2')).toBeInViewport();
+    await expect(heading('Character #2')).toBeFocused();
 
-    await expect(title).toBeInViewport();
-    await expect(title).toBeFocused();
-    // Once there, the shortcut gets out of the way.
-    await expect(jump).toBeHidden();
+    const toEpisodes = page.getByRole('button', { name: 'Go to Episodes' });
+    await expect(toEpisodes).toContainText('Episodes');
+    await toEpisodes.click();
+    await expect(heading('Episodes')).toBeInViewport();
+    await expect(heading('Episodes')).toBeFocused();
+
+    // From the last section it leads back up.
+    const toFirst = page.getByRole('button', { name: 'Go to Character #1' });
+    await expect(toFirst).toContainText('Character #1');
+    await toFirst.click();
+    await expect(heading('Character #1')).toBeInViewport();
+    await expect(heading('Character #1')).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Go to Character #2' })).toBeVisible();
   });
 
   test('is not shown on desktop', async ({ page, isMobile }) => {
@@ -55,6 +68,6 @@ test.describe('Jump to episodes', () => {
     await page.goto('/?c1=1&c2=3');
     await expectRickAndSummerEpisodes(page);
 
-    await expect(page.getByRole('button', { name: 'Go to episodes' })).toBeHidden();
+    await expect(page.getByRole('button', { name: /^Go to/ })).toBeHidden();
   });
 });

@@ -1,0 +1,119 @@
+/*
+ * Ink pill floating over the bottom-right corner, clear of the phone's safe areas. Only stacked
+ * layouts (under 1024px) need it: on wide screens every section is already close.
+ *
+ * Fixed size on purpose: the label changes with the next stop ("Character #2" / "Episodes" /
+ * "Character #1"), and a pill that grows and shrinks under the thumb reads as unstable. The width
+ * fits the longest label; shorter ones keep the same footprint.
+ */
+.root {
+  position: fixed;
+  right: calc(var(--po-4) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--po-4) + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  width: 10.5rem;
+  height: 48px;
+  padding: 0 var(--po-4) 0 5px;
+  border: var(--po-stroke);
+  border-radius: var(--po-r-pill);
+  background: var(--po-ink);
+  color: var(--po-surface-2);
+  text-align: left;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0.2s;
+}
+
+/*
+ * Color = meaning, as everywhere else: the disc takes the role color of the destination
+ * (cyan #1, yellow #2, lime episodes), so the user sees where the jump lands before reading.
+ */
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--po-ink);
+  transition: background-color 0.2s ease;
+}
+
+.icon svg {
+  transition: transform 0.25s ease;
+}
+
+.root[data-direction='up'] .icon svg {
+  transform: rotate(180deg);
+}
+
+.root[data-accent='first'] {
+  --accent: var(--po-first);
+}
+
+.root[data-accent='second'] {
+  --accent: var(--po-second);
+}
+
+.root[data-accent='shared'] {
+  --accent: var(--po-shared);
+}
+
+.text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.kicker {
+  font-family: var(--po-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  /* Secondary line on ink: dimmed white (about 9:1 on ink, well above AA). */
+  color: color-mix(in srgb, var(--po-surface-2) 72%, transparent);
+}
+
+.label {
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (hover: hover) {
+  .root:hover {
+    background: var(--po-ink-2);
+  }
+}
+
+.root:active {
+  transform: scale(0.97);
+}
+
+/* Until hydration: out of sight and out of the tab order, but mounted, so showing it shifts nothing. */
+.root[data-visible='false'] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(var(--po-2));
+}
+
+@media (max-width: 1023px) {
+  .root {
+    display: inline-flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .icon,
+  .icon svg {
+    transition: none;
+  }
+}
