@@ -22,8 +22,6 @@
   --po-shared: var(--po-lime);   --po-shared-tint: var(--po-lime-tint);    /* shared episodes */
 
   /* Status */
-  --po-success: #A8DB4F;
-  --po-warning: #F5DC55;
   --po-danger: #E5483B;
 
   /* Typography */

@@ -1,4 +1,4 @@
-/* Mirrors CharacterSection's body, CharacterList's grid box and Pagination's 40px row. */
+/* Mirrors CharacterSection's body and Pagination's 40px row; the Skeleton grid mirrors CharacterList. */
 .body {
   container: character-column / inline-size;
   display: grid;
@@ -6,20 +6,8 @@
   min-width: 0;
 }
 
-.list {
-  height: min(640px, 68vh);
-  overflow: hidden;
-  padding: 6px var(--po-2) 6px 6px;
-}
-
 .pagination {
   height: 40px;
-}
-
-@container character-column (max-width: 560px) {
-  .list {
-    height: 520px;
-  }
 }
 
 /* Mirrors Pagination's taller touch buttons. */

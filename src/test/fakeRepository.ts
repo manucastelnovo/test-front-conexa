@@ -1,13 +1,13 @@
-import type { CharacterRepository } from '@/services';
+import { CHARACTERS_PAGE_SIZE, type CharacterRepository } from '@/services';
 import { allCharacters } from './fixtures/characters';
 import { allEpisodes } from './fixtures/episodes';
 
-export const FAKE_PAGE_SIZE = 2;
-export const FAKE_TOTAL_PAGES = 3;
+/** 25 fake characters in pages of 10: two full pages and a last one with 5. */
+export const FAKE_TOTAL_PAGES = Math.ceil(allCharacters.length / CHARACTERS_PAGE_SIZE);
 
 function pageOf(page: number) {
-  const start = (page - 1) * FAKE_PAGE_SIZE;
-  return allCharacters.slice(start, start + FAKE_PAGE_SIZE);
+  const start = (page - 1) * CHARACTERS_PAGE_SIZE;
+  return allCharacters.slice(start, start + CHARACTERS_PAGE_SIZE);
 }
 
 /**

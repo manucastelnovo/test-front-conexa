@@ -3,7 +3,7 @@ import { createJSONStorage, persist, type StateStorage } from 'zustand/middlewar
 import { useHydrated } from '@/shared/hooks/useHydrated';
 
 export const FAVORITES_STORAGE_KEY = 'rm-favorites-v1';
-export const FAVORITES_STORAGE_VERSION = 1;
+const FAVORITES_STORAGE_VERSION = 1;
 
 export interface FavoritesState {
   /** Character IDs only: details are resolved through the repository, never stored here. */
