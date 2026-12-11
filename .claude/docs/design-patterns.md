@@ -185,7 +185,7 @@ The selection and pagination live in search params:
 ```
 
 - Shareable results, and the browser back button works.
-- Selection and pagination MUST NOT live in Zustand: the URL is their single source of truth.
+- Selection and pagination MUST NOT live in Zustand: the URL is their single source of truth. The only exception is transient: `selection/store/pendingNavigation.ts` (a plain external store, never persisted) holds the query of the navigation in flight so every client container shows it at once; it clears itself when that navigation ends.
 - `parseSelection` (pure) validates the params: non-numeric, negative, or zero values are ignored; a page out of range falls back to 1.
 - **Gating is decided on the server.** `loadEpisodesView` returns a guarded state machine:
 

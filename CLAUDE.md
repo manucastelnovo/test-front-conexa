@@ -21,7 +21,7 @@ Stack: Next.js 16.5 (App Router, Turbopack) · React 19 · TypeScript strict · 
 
 - `src/app/` only composes features; `page.tsx` awaits `searchParams` → `parseSelection` → one `<Suspense>` per section. The episodes `<Suspense>` is keyed by `${c1}-${c2}`.
 - Default selection: `src/proxy.ts` (Next 16 middleware) redirects a bare `/` (no params at all) to `/?c1=1` (Rick Sanchez, `defaultSelectionHref`, imported from the selection domain module so the proxy bundle stays free of client code); `page.tsx` has no redirect. `clear()` keeps an empty key (`?c1=`) when nothing else is left, so deselecting never re-applies the default. E2E that need an empty start use `/?c1=`.
-- Selection shows instantly through `useOptimistic` in `useSelectedCharacters`; the column pending dim has a 0.3s delay so fast navigations do not blink.
+- Selection shows instantly in every container: `useSelectedCharacters` publishes the navigation in flight to a tiny non-persisted external store (`selection/store/pendingNavigation.ts`, not Zustand; the URL stays the source of truth) that settles when that navigation's transition ends (URL committed, superseded, failed or back/forward). While the pair is changing, `EpisodesPanel` shows `EpisodesSectionSkeleton` instead of the stale result. Only page changes dim the column (`isPaging`, 0.3s delay so fast ones do not blink); a selection never does.
 - `src/features/{characters,episodes,selection,favorites}`: `components/` presentational (props only, no store/router/fetch), `containers/` (server: call loaders; client: URL/store/transitions), `loaders/`, `domain/` (pure), `index.ts` = public API. Cross-feature imports only through `index.ts`.
 - `src/services/`: the only code that knows the API. `CharacterRepository` interface, REST implementation, adapters, `repository.ts` composition root.
 - Repository injected **by parameter** (loaders' first arg; `useFavoriteCharacters(ids, repo?)`). No React Context for DI.
@@ -58,7 +58,7 @@ Before calling a change done: lint, typecheck and `test:run` green; run `test:e2
 
 ## Testing rules
 
-Behavior-first (`getByRole`, `userEvent`, `within(section)`), no snapshots, no fixed waits. Mock `next/navigation` with `vi.mock('next/navigation', () => import('@/test/mockNavigation'))` and call `resetNavigationMock()` in `beforeEach`. Only repository tests stub `fetch`; everything else uses `createFakeRepository()` from `src/test/fakeRepository.ts`. Reset the favorites store in `beforeEach`.
+Behavior-first (`getByRole`, `userEvent`, `within(section)`), no snapshots, no fixed waits. Mock `next/navigation` with `vi.mock('next/navigation', () => import('@/test/mockNavigation'))` and call `resetNavigationMock()` in `beforeEach`. Only repository tests stub `fetch`; everything else uses `createFakeRepository()` from `src/test/fakeRepository.ts`. Reset the favorites store in `beforeEach`. To observe a navigation in flight, render with `wrapper: NavigationGate`, call `holdNavigation()` and interact through `await act(() => userEvent...)` (`src/test/navigationGate.tsx`).
 
 ## Git
 

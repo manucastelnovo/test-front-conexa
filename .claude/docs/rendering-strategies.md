@@ -90,7 +90,7 @@ The validation rule of the test ("do not show the episode sections until both ch
 ## 5. Loading states (UI/UX)
 
 - Wrap each section (`Character #1`, `Character #2`, `Episodes`) in its own `<Suspense>` with a skeleton fallback, so they stream independently. A slow episodes request does not block the character lists.
-- Use `useTransition` around `router.push` and read `isPending` to dim the current section while the next one loads. Inside a transition React keeps the current UI instead of re-showing the Suspense fallback, so skeletons appear on the first load only.
+- Use `useTransition` around `router.push`. Inside a transition React keeps the current UI instead of re-showing the Suspense fallback, so the requested state is shown right away from the shared pending navigation: the picked card is selected in both columns and the episodes area switches to its skeleton while the new pair loads. Only a page change dims its column (`isPaging`).
 - No route-level `loading.tsx`: `page.tsx` awaits nothing itself, and a route fallback would hide all sections behind one skeleton.
 - Expected API failures are returned by the loaders as `status: 'error'` and rendered per section with a Retry (`router.refresh()`). `error.tsx` only catches unexpected crashes.
 

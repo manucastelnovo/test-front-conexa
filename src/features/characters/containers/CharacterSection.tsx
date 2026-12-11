@@ -36,7 +36,7 @@ function headerMeta(selectedId: number | null, result: CharacterPageResult): str
 /** Client container: wires one character column to the URL selection and pagination. */
 export function CharacterSection({ slot, result }: CharacterSectionProps) {
   const router = useRouter();
-  const { selection, isPending, select, clear, setPage } = useSelectedCharacters();
+  const { selection, isPaging, select, clear, setPage } = useSelectedCharacters();
   const favoritesHydrated = useFavoritesHydrated();
   const favoriteIds = useFavoritesStore((state) => state.characterIds);
   const toggleFavorite = useFavoritesStore((state) => state.toggle);
@@ -55,7 +55,7 @@ export function CharacterSection({ slot, result }: CharacterSectionProps) {
 
   return (
     <CharacterSectionFrame slot={slot} meta={meta}>
-      <div className={styles.body} data-pending={isPending} aria-busy={isPending}>
+      <div className={styles.body} data-pending={isPaging} aria-busy={isPaging}>
         {result.status === 'error' ? (
           <ErrorState message={result.message} onRetry={() => router.refresh()} />
         ) : result.data.items.length === 0 ? (
@@ -69,7 +69,7 @@ export function CharacterSection({ slot, result }: CharacterSectionProps) {
                   type="button"
                   className={styles.firstPage}
                   onClick={() => setPage(slot, 1)}
-                  disabled={isPending}
+                  disabled={isPaging}
                 >
                   Go to first page
                 </button>
@@ -112,7 +112,7 @@ export function CharacterSection({ slot, result }: CharacterSectionProps) {
               page={result.data.page}
               totalPages={result.data.totalPages}
               onPageChange={(page) => setPage(slot, page)}
-              disabled={isPending}
+              disabled={isPaging}
             />
           </>
         )}
