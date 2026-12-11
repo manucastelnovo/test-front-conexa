@@ -66,22 +66,4 @@ describe('useSelectedCharacters', () => {
 
     expect(push).toHaveBeenCalledWith('/?c1=', { scroll: false });
   });
-
-  it('swap() exchanges both characters and their pages', () => {
-    setSearchParams('c1=1&c2=3&p1=1&p2=5');
-    const { result } = renderHook(() => useSelectedCharacters());
-
-    act(() => result.current.swap());
-
-    expect(push).toHaveBeenCalledWith('/?c1=3&c2=1&p1=5&p2=1', { scroll: false });
-  });
-
-  it('swap() does nothing until both characters are selected', () => {
-    setSearchParams('c1=1');
-    const { result } = renderHook(() => useSelectedCharacters());
-
-    act(() => result.current.swap());
-
-    expect(push).not.toHaveBeenCalled();
-  });
 });

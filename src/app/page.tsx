@@ -6,7 +6,6 @@ import { FavoritesPanel } from '@/features/favorites';
 import {
   defaultSelectionHref,
   parseSelection,
-  SwapSelectionButton,
   type SearchParamsRecord,
 } from '@/features/selection';
 import styles from './page.module.css';
@@ -39,9 +38,6 @@ export default async function Home({ searchParams }: HomeProps) {
         <Suspense fallback={<CharacterSectionSkeleton slot={1} />}>
           <CharacterColumn slot={1} page={selection.p1} />
         </Suspense>
-        <div className={styles.swap}>
-          <SwapSelectionButton />
-        </div>
         <Suspense fallback={<CharacterSectionSkeleton slot={2} />}>
           <CharacterColumn slot={2} page={selection.p2} />
         </Suspense>

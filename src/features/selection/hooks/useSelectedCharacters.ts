@@ -15,8 +15,6 @@ export interface SelectedCharacters {
   /** Clears the selection of `slot`. */
   clear: (slot: Slot) => void;
   setPage: (slot: Slot, page: number) => void;
-  /** Swaps Character #1 and Character #2 (ids and pages). Requires both to be selected. */
-  swap: () => void;
 }
 
 /** URL-backed selection state (`c1`, `c2`, `p1`, `p2`). The URL is the single source of truth. */
@@ -75,16 +73,5 @@ export function useSelectedCharacters(): SelectedCharacters {
     [navigate],
   );
 
-  const swap = useCallback(() => {
-    const { c1, c2, p1, p2 } = selection;
-    if (c1 === null || c2 === null) return;
-    navigate((params) => {
-      params.set('c1', String(c2));
-      params.set('c2', String(c1));
-      params.set('p1', String(p2));
-      params.set('p2', String(p1));
-    });
-  }, [navigate, selection]);
-
-  return { selection, isPending, select, clear, setPage, swap };
+  return { selection, isPending, select, clear, setPage };
 }

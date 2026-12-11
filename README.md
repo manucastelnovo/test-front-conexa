@@ -12,7 +12,6 @@ Pick one character in each column and see which episodes only the first appears 
 - Three episode sections: **Character #1 - Only Episodes**, **Character #1 & Character #2 - Shared Episodes**, **Character #2 - Only Episodes**.
 - **Validation:** the episode sections stay hidden until both characters are selected, and the message says which one is missing. The same character cannot be picked on both sides.
 - **Shareable state:** selection and pages live in the URL (`/?c1=1&c2=3&p1=1&p2=1`), so links reproduce the result and the Back button works.
-- **Swap** button to flip Character #1 and #2.
 - **Favorites** saved in the browser, with "Use as #1 / #2" shortcuts.
 - Loading skeletons per section, error states with Retry, empty states, and a recoverable out-of-range page.
 - Responsive (full-width layout, columns stack on mobile, favorites scroll horizontally) and accessible (checked with axe).

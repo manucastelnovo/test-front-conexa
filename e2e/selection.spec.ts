@@ -85,24 +85,6 @@ test.describe('Character selection', () => {
     await expect(episodeRegions(page).shared).toHaveCount(0);
   });
 
-  test('swaps Character #1 and Character #2', async ({ page }) => {
-    await page.goto('/');
-    const swap = page.getByRole('button', { name: 'Swap Character #1 and Character #2' });
-    await expect(swap).toBeDisabled();
-
-    await selectCharacter(page, 2, SUMMER, 3);
-    await expect(swap).toBeEnabled();
-    await swap.click();
-
-    await expect(page).toHaveURL(/[?&]c1=3(&|$)/);
-    await expect(page).toHaveURL(/[?&]c2=1(&|$)/);
-    await expect(characterCard(page, 1, SUMMER)).toHaveAttribute('aria-pressed', 'true');
-    await expect(characterCard(page, 2, RICK)).toHaveAttribute('aria-pressed', 'true');
-    const { onlyFirst, onlySecond } = episodeRegions(page);
-    await expect(onlyFirst.getByText(`No episodes with only ${SUMMER}.`)).toBeVisible();
-    await expect(onlySecond.getByRole('listitem')).toHaveCount(9);
-  });
-
   test('shows a recoverable empty page for an out-of-range page number', async ({ page }) => {
     await page.goto('/?p1=999');
     const first = characterSection(page, 1);
