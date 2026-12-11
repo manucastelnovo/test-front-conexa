@@ -3,14 +3,13 @@
 import { ChevronDown } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useId, useRef, useState } from 'react';
-import type { Character } from '@/shared/types';
+import type { Selection } from '@/features/selection';
+import type { Character, Slot } from '@/shared/types';
 import { FavoritesList } from './FavoritesList';
 import styles from './FavoritesStack.module.css';
 
-type Slot = 1 | 2;
-
 /** The deck never shows more than this many layers, however many favorites there are. */
-export const MAX_STACK_LAYERS = 3;
+const MAX_STACK_LAYERS = 3;
 
 /**
  * Back layers alternate these tones by the order favorites were added (oldest first), so the
@@ -21,7 +20,7 @@ const LAYER_TONES = ['mint', 'yellow'] as const;
 interface FavoritesStackProps {
   /** Newest first: the first one is the card on top of the deck. */
   characters: Character[];
-  selectedIds: { c1: number | null; c2: number | null };
+  selectedIds: Pick<Selection, 'c1' | 'c2'>;
   onUse: (slot: Slot, character: Character) => void;
   onRemove: (character: Character) => void;
 }

@@ -35,6 +35,14 @@ npm run dev          # http://localhost:3000
 | `npm run test:e2e` | Playwright E2E on desktop and mobile, against a production build (run `npx playwright install chromium` once) |
 | `npm run test:all` | Unit + E2E |
 
+### Environment
+
+No variables are required. Optional:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `RICK_AND_MORTY_API_URL` | `https://rickandmortyapi.com/api` | Base URL of the REST API for server-side requests (e.g. a mirror or a local mock). The browser-side favorites requests always use the default. |
+
 ## Architecture at a glance
 
 ```

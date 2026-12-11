@@ -2,8 +2,9 @@
 
 import { useId } from 'react';
 import { useSelectedCharacters } from '@/features/selection';
-import type { CharacterRepository } from '@/services/repository';
+import type { CharacterRepository } from '@/services';
 import { ErrorState, Skeleton } from '@/shared/components';
+import { slotKey } from '@/shared/types';
 import { FavoritesStack } from '../components/FavoritesStack';
 import { useFavoriteCharacters } from '../hooks/useFavoriteCharacters';
 import { useFavoritesHydrated, useFavoritesStore } from '../store/useFavoritesStore';
@@ -57,9 +58,9 @@ export function FavoritesPanel({ repository }: FavoritesPanelProps) {
       ) : (
         <FavoritesStack
           characters={newestFirst}
-          selectedIds={{ c1: selection.c1, c2: selection.c2 }}
+          selectedIds={selection}
           onUse={(slot, character) =>
-            selection[`c${slot}`] === character.id ? clear(slot) : select(slot, character.id)
+            selection[slotKey(slot)] === character.id ? clear(slot) : select(slot, character.id)
           }
           onRemove={(character) => toggle(character.id)}
         />

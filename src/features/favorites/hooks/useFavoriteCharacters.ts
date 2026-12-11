@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { repository as productionRepository, type CharacterRepository } from '@/services/repository';
+import { repository as productionRepository, type CharacterRepository } from '@/services';
 import type { Character } from '@/shared/types';
 import {
   getCachedCharacter,

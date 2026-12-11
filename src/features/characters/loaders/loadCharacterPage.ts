@@ -1,4 +1,4 @@
-import type { CharacterRepository } from '@/services/characterRepository';
+import type { CharacterRepository } from '@/services';
 import type { Character, LoadResult, Paginated } from '@/shared/types';
 
 export type CharacterPageResult = LoadResult<Paginated<Character>>;

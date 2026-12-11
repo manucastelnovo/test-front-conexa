@@ -2,9 +2,8 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useMemo, useOptimistic, useTransition } from 'react';
+import { slotKey, type Slot } from '@/shared/types';
 import { parseSelection, type Selection } from '../domain/parseSelection';
-
-export type Slot = 1 | 2;
 
 export interface SelectedCharacters {
   selection: Selection;
@@ -49,7 +48,7 @@ export function useSelectedCharacters(): SelectedCharacters {
     (slot: Slot, id: number) => {
       const other = slot === 1 ? selection.c2 : selection.c1;
       if (other === id) return false;
-      navigate((params) => params.set(`c${slot}`, String(id)));
+      navigate((params) => params.set(slotKey(slot), String(id)));
       return true;
     },
     [navigate, selection.c1, selection.c2],
@@ -58,9 +57,9 @@ export function useSelectedCharacters(): SelectedCharacters {
   const clear = useCallback(
     (slot: Slot) =>
       navigate((params) => {
-        params.delete(`c${slot}`);
+        params.delete(slotKey(slot));
         // A bare `/` would select the default character again: keep an empty key instead.
-        if (params.size === 0) params.set(`c${slot}`, '');
+        if (params.size === 0) params.set(slotKey(slot), '');
       }),
     [navigate],
   );

@@ -1,9 +1,10 @@
 import { Skeleton } from '@/shared/components';
+import type { Slot } from '@/shared/types';
 import { CharacterSectionFrame } from './CharacterSectionFrame';
 import styles from './CharacterSectionSkeleton.module.css';
 
 interface CharacterSectionSkeletonProps {
-  slot: 1 | 2;
+  slot: Slot;
 }
 
 /**
@@ -12,7 +13,7 @@ interface CharacterSectionSkeletonProps {
  */
 export function CharacterSectionSkeleton({ slot }: CharacterSectionSkeletonProps) {
   return (
-    <CharacterSectionFrame slot={slot} accent={slot === 1 ? 'first' : 'second'} meta="Loading">
+    <CharacterSectionFrame slot={slot} meta="Loading">
       <div className={styles.body}>
         <div className={styles.list}>
           <Skeleton label={`Loading Character #${slot} list`} count={12} variant="card" />

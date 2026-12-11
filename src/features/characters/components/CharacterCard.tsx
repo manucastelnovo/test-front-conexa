@@ -1,17 +1,15 @@
 import Image from 'next/image';
 import { useId, type ReactNode } from 'react';
 import { StatusBadge } from '@/shared/components';
-import type { Character } from '@/shared/types';
+import type { Character, SlotAccent } from '@/shared/types';
 import styles from './CharacterCard.module.css';
-
-export type CardAccent = 'first' | 'second';
 
 interface CharacterCardProps {
   character: Character;
   selected: boolean;
   onSelect: (character: Character) => void;
   /** Side color used when the card is selected (`--po-first` / `--po-second`). */
-  accent?: CardAccent;
+  accent?: SlotAccent;
   /** When set, the card is disabled and this text explains why. */
   disabledReason?: string;
   /** Extra action rendered next to (never inside) the select button, e.g. a favorite toggle. */

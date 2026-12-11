@@ -7,9 +7,9 @@ import {
   useFavoritesHydrated,
   useFavoritesStore,
 } from '@/features/favorites';
-import { useSelectedCharacters, type Slot } from '@/features/selection';
+import { useSelectedCharacters } from '@/features/selection';
 import { EmptyState, ErrorState } from '@/shared/components';
-import type { Character } from '@/shared/types';
+import { slotAccent, slotKey, type Character, type Slot } from '@/shared/types';
 import type { CharacterPageResult } from '../loaders/loadCharacterPage';
 import { CharacterCard } from '../components/CharacterCard';
 import { CharacterList } from '../components/CharacterList';
@@ -31,9 +31,9 @@ export function CharacterSection({ slot, result }: CharacterSectionProps) {
   const toggleFavorite = useFavoritesStore((state) => state.toggle);
 
   const otherSlot: Slot = slot === 1 ? 2 : 1;
-  const selectedId = slot === 1 ? selection.c1 : selection.c2;
-  const otherId = slot === 1 ? selection.c2 : selection.c1;
-  const accent = slot === 1 ? 'first' : 'second';
+  const selectedId = selection[slotKey(slot)];
+  const otherId = selection[slotKey(otherSlot)];
+  const accent = slotAccent(slot);
 
   const handleSelect = (character: Character) => {
     if (character.id === selectedId) clear(slot);
@@ -43,7 +43,7 @@ export function CharacterSection({ slot, result }: CharacterSectionProps) {
   const meta = selectedId === null ? 'None selected' : `ID ${selectedId} selected`;
 
   return (
-    <CharacterSectionFrame slot={slot} accent={accent} meta={meta}>
+    <CharacterSectionFrame slot={slot} meta={meta}>
       <div className={styles.body} data-pending={isPending} aria-busy={isPending}>
         {result.status === 'error' ? (
           <ErrorState message={result.message} onRetry={() => router.refresh()} />

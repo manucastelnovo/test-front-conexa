@@ -1,4 +1,4 @@
-import { repository } from '@/services/repository';
+import { repository } from '@/services';
 import { loadEpisodesView } from '../loaders/loadEpisodesView';
 import { EpisodesPanel } from './EpisodesPanel';
 

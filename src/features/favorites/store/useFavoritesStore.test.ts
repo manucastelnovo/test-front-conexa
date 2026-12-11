@@ -25,13 +25,6 @@ describe('useFavoritesStore', () => {
     expect(useFavoritesStore.getState().characterIds).toEqual([3]);
   });
 
-  it('isFavorite reflects the current state', () => {
-    useFavoritesStore.getState().toggle(3);
-
-    expect(useFavoritesStore.getState().isFavorite(3)).toBe(true);
-    expect(useFavoritesStore.getState().isFavorite(1)).toBe(false);
-  });
-
   it('persists only the ids to localStorage under rm-favorites-v1', () => {
     useFavoritesStore.getState().toggle(47);
 

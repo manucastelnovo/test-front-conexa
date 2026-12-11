@@ -1,5 +1,5 @@
-import { repository } from '@/services/repository';
-import type { Slot } from '@/features/selection';
+import { repository } from '@/services';
+import type { Slot } from '@/shared/types';
 import { loadCharacterPage } from '../loaders/loadCharacterPage';
 import { CharacterSection } from './CharacterSection';
 

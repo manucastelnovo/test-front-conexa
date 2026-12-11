@@ -1,12 +1,10 @@
-import type { CharacterRepository } from '@/services/characterRepository';
-import type { Character, Episode } from '@/shared/types';
+import type { CharacterRepository } from '@/services';
+import type { Character, Episode, SlotKey } from '@/shared/types';
 import { splitEpisodes } from '../domain/splitEpisodes';
-
-export type MissingSlot = 'c1' | 'c2';
 
 /** Guarded state machine: episodes are only requested once both characters are selected. */
 export type EpisodesView =
-  | { status: 'missing'; missing: MissingSlot[] }
+  | { status: 'missing'; missing: SlotKey[] }
   | { status: 'error'; message: string }
   | {
       status: 'ready';
@@ -26,7 +24,7 @@ export async function loadEpisodesView(
   // The same character on both sides is never a valid pair: treat #2 as missing.
   const second = c2 !== null && c2 === c1 ? null : c2;
 
-  const missing: MissingSlot[] = [];
+  const missing: SlotKey[] = [];
   if (c1 === null) missing.push('c1');
   if (second === null) missing.push('c2');
   if (c1 === null || second === null) return { status: 'missing', missing };
