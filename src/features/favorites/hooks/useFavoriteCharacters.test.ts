@@ -1,9 +1,14 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Character } from '@/shared/types';
 import { createFakeRepository } from '@/test/fakeRepository';
+import { rememberCharacters, resetCharacterCache } from '../store/favoriteCharacterCache';
 import { rick, summer } from '@/test/fixtures/characters';
 import { useFavoriteCharacters } from './useFavoriteCharacters';
+
+beforeEach(() => {
+  resetCharacterCache();
+});
 
 describe('useFavoriteCharacters', () => {
   it('returns ready with no request when there are no favorites', () => {
@@ -63,5 +68,40 @@ describe('useFavoriteCharacters', () => {
     await act(async () => resolveFirst([rick]));
 
     expect(result.current.characters).toEqual([summer]);
+  });
+
+  it('uses characters already known (e.g. the starred card) without any request', () => {
+    rememberCharacters([rick]);
+    const getCharactersByIds = vi.fn();
+    const repository = createFakeRepository({ getCharactersByIds });
+
+    const { result } = renderHook(() => useFavoriteCharacters([1], repository));
+
+    expect(result.current).toMatchObject({ status: 'ready', characters: [rick] });
+    expect(getCharactersByIds).not.toHaveBeenCalled();
+  });
+
+  it('requests only the ids that are not cached, keeping the known ones on screen', async () => {
+    rememberCharacters([rick]);
+    const repository = createFakeRepository();
+    const spy = vi.spyOn(repository, 'getCharactersByIds');
+
+    const { result } = renderHook(() => useFavoriteCharacters([1, 3], repository));
+
+    expect(result.current).toMatchObject({ status: 'loading', characters: [rick] });
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    expect(result.current.characters).toEqual([rick, summer]);
+    expect(spy).toHaveBeenCalledExactlyOnceWith([3]);
+  });
+
+  it('settles when the API does not return an id, without requesting it again', async () => {
+    const getCharactersByIds = vi.fn(() => Promise.resolve<Character[]>([]));
+    const repository = createFakeRepository({ getCharactersByIds });
+
+    const { result, rerender } = renderHook(() => useFavoriteCharacters([999], repository));
+
+    await waitFor(() => expect(result.current).toMatchObject({ status: 'ready', characters: [] }));
+    rerender();
+    expect(getCharactersByIds).toHaveBeenCalledTimes(1);
   });
 });

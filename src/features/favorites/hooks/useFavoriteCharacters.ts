@@ -1,78 +1,78 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { repository as productionRepository, type CharacterRepository } from '@/services/repository';
 import type { Character } from '@/shared/types';
+import {
+  getCachedCharacter,
+  getCharacterCacheVersion,
+  idsToFetch,
+  markUnresolvable,
+  rememberCharacters,
+  subscribeToCharacterCache,
+} from '../store/favoriteCharacterCache';
 
 export type FavoriteCharacters =
   | { status: 'loading'; characters: Character[]; retry: () => void }
   | { status: 'error'; message: string; characters: Character[]; retry: () => void }
   | { status: 'ready'; characters: Character[]; retry: () => void };
 
-type Settled =
-  | { status: 'ready'; characters: Character[] }
-  | { status: 'error'; message: string };
-
-interface SettledRequest {
+interface FailedRequest {
   key: string;
   attempt: number;
-  result: Settled;
 }
 
 const LOAD_ERROR = 'Could not load your favorites.';
 
 /**
- * Client-side fetch of the favorite characters' details (the only client fetch: favorites live
- * in localStorage). One batch request per change of `ids`; stale responses are ignored.
- * Characters come back in the order of `ids`.
+ * Details of the favorite characters, in the order of `ids`. Characters already known (the card
+ * a favorite was starred from, or an earlier response) come from an in-memory cache with no
+ * request; only the missing ids are fetched, in one batch. Stale responses still fill the cache,
+ * which is harmless: what is shown is always derived from the current `ids`.
  */
 export function useFavoriteCharacters(
   ids: number[],
   repository: CharacterRepository = productionRepository,
 ): FavoriteCharacters {
-  const key = ids.join(',');
+  // Re-render whenever the cache gains characters.
+  useSyncExternalStore(subscribeToCharacterCache, getCharacterCacheVersion, getCharacterCacheVersion);
   const [attempt, setAttempt] = useState(0);
-  const [settled, setSettled] = useState<SettledRequest | null>(null);
+  const [failed, setFailed] = useState<FailedRequest | null>(null);
+
+  const missing = idsToFetch(ids);
+  const missingKey = missing.join(',');
 
   useEffect(() => {
-    if (key === '') return;
+    if (missingKey === '') return;
     let active = true;
-    const requested = key.split(',').map(Number);
+    const requested = missingKey.split(',').map(Number);
 
     repository.getCharactersByIds(requested).then(
       (found) => {
-        if (!active) return;
-        const byId = new Map(found.map((character) => [character.id, character]));
-        const characters = requested.flatMap((id) => byId.get(id) ?? []);
-        setSettled({ key, attempt, result: { status: 'ready', characters } });
+        rememberCharacters(found);
+        const foundIds = new Set(found.map(({ id }) => id));
+        markUnresolvable(requested.filter((id) => !foundIds.has(id)));
       },
       () => {
-        if (active) setSettled({ key, attempt, result: { status: 'error', message: LOAD_ERROR } });
+        if (active) setFailed({ key: missingKey, attempt });
       },
     );
 
     return () => {
       active = false;
     };
-  }, [key, attempt, repository]);
+  }, [missingKey, attempt, repository]);
 
   const retry = useCallback(() => setAttempt((value) => value + 1), []);
 
-  if (key === '') return { status: 'ready', characters: [], retry };
+  const characters = ids.flatMap((id) => getCachedCharacter(id) ?? []);
 
-  const previous =
-    settled?.result.status === 'ready'
-      ? settled.result.characters.filter((character) => ids.includes(character.id))
-      : [];
+  if (missing.length === 0) return { status: 'ready', characters, retry };
 
-  if (!settled || settled.key !== key || settled.attempt !== attempt) {
-    // Keep showing what is still a favorite while the new batch loads (no flash on removal).
-    return { status: 'loading', characters: previous, retry };
+  if (failed?.key === missingKey && failed.attempt === attempt) {
+    return { status: 'error', message: LOAD_ERROR, characters: [], retry };
   }
 
-  if (settled.result.status === 'error') {
-    return { status: 'error', message: settled.result.message, characters: [], retry };
-  }
-
-  return { status: 'ready', characters: settled.result.characters, retry };
+  // Keep showing the favorites already known while the missing ones load.
+  return { status: 'loading', characters, retry };
 }

@@ -1,7 +1,12 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { FavoriteButton, useFavoritesHydrated, useFavoritesStore } from '@/features/favorites';
+import {
+  FavoriteButton,
+  rememberCharacters,
+  useFavoritesHydrated,
+  useFavoritesStore,
+} from '@/features/favorites';
 import { useSelectedCharacters, type Slot } from '@/features/selection';
 import { EmptyState, ErrorState } from '@/shared/components';
 import type { Character } from '@/shared/types';
@@ -78,7 +83,11 @@ export function CharacterSection({ slot, result }: CharacterSectionProps) {
                     <FavoriteButton
                       characterName={character.name}
                       isFavorite={favoritesHydrated && favoriteIds.includes(character.id)}
-                      onToggle={() => toggleFavorite(character.id)}
+                      onToggle={() => {
+                        // The card already has the details: the favorites deck needs no request.
+                        rememberCharacters([character]);
+                        toggleFavorite(character.id);
+                      }}
                       disabled={!favoritesHydrated}
                     />
                   }

@@ -6,11 +6,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('next/navigation', () => import('@/test/mockNavigation'));
 import { push, resetNavigationMock, setSearchParams } from '@/test/mockNavigation';
 import { createFakeRepository } from '@/test/fakeRepository';
+import { resetCharacterCache } from '../store/favoriteCharacterCache';
 import { useFavoritesStore } from '../store/useFavoritesStore';
 import { FavoritesPanel } from './FavoritesPanel';
 
 beforeEach(() => {
   resetNavigationMock();
+  resetCharacterCache();
   useFavoritesStore.setState({ characterIds: [] });
 });
 
