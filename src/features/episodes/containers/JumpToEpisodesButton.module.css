@@ -24,19 +24,19 @@
     visibility 0.2s;
 }
 
-/* The shared-episodes color: where the jump lands. Text on it stays ink (AA contrast). */
+/* Page background color, so the icon reads as a window onto the page. Ink arrow on it (AA contrast). */
 .icon {
   display: grid;
   place-items: center;
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--po-shared);
+  background: var(--po-canvas);
   color: var(--po-ink);
 }
 
 .root:hover .icon {
-  background: var(--po-shared-tint);
+  background: var(--po-surface-2);
 }
 
 /* Out of sight and out of the tab order, but still mounted, so showing it shifts nothing. */
