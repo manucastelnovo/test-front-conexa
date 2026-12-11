@@ -1,11 +1,14 @@
 import type { CharacterRepository } from '@/services';
-import type { Character, Episode, SlotKey } from '@/shared/types';
+import type { Character, Episode, Slot, SlotKey } from '@/shared/types';
 import { splitEpisodes } from '../domain/splitEpisodes';
 
 /** Guarded state machine: episodes are only requested once both characters are selected. */
 export type EpisodesView =
   | { status: 'missing'; missing: SlotKey[] }
-  | { status: 'error'; message: string }
+  /** A failed request: trying again may work. */
+  | { status: 'error'; message: string; retryable: true }
+  /** A selected id the API does not know: retrying cannot help, clearing `notFound` does. */
+  | { status: 'error'; message: string; retryable: false; notFound: Slot[] }
   | {
       status: 'ready';
       onlyA: Episode[];
@@ -15,6 +18,10 @@ export type EpisodesView =
     };
 
 const LOAD_ERROR = 'Could not load the episodes. Please try again.';
+
+function notFoundMessage(notFound: Slot[]): string {
+  return `${notFound.map((slot) => `Character #${slot}`).join(' and ')} could not be found.`;
+}
 
 export async function loadEpisodesView(
   repository: CharacterRepository,
@@ -35,8 +42,10 @@ export async function loadEpisodesView(
     const characterA = found.find((c) => c.id === c1);
     const characterB = found.find((c) => c.id === second);
     if (!characterA || !characterB) {
-      const slot = characterA ? '#2' : '#1';
-      return { status: 'error', message: `Character ${slot} could not be found.` };
+      const notFound: Slot[] = [];
+      if (!characterA) notFound.push(1);
+      if (!characterB) notFound.push(2);
+      return { status: 'error', message: notFoundMessage(notFound), retryable: false, notFound };
     }
 
     const split = splitEpisodes(characterA.episodeIds, characterB.episodeIds);
@@ -44,6 +53,11 @@ export async function loadEpisodesView(
     const episodes = await repository.getEpisodesByIds(union);
 
     const byId = new Map(episodes.map((episode) => [episode.id, episode]));
+    const unresolved = union.filter((id) => !byId.has(id));
+    if (unresolved.length > 0) {
+      // The lists stay usable without them, but the API data is inconsistent: leave a trace.
+      console.warn(`loadEpisodesView: the API did not return episodes ${unresolved.join(', ')}`);
+    }
     const resolve = (ids: number[]) =>
       ids.flatMap((id) => {
         const episode = byId.get(id);
@@ -57,7 +71,8 @@ export async function loadEpisodesView(
       onlyB: resolve(split.onlyB),
       characters: [characterA, characterB],
     };
-  } catch {
-    return { status: 'error', message: LOAD_ERROR };
+  } catch (error) {
+    console.error('loadEpisodesView failed', error);
+    return { status: 'error', message: LOAD_ERROR, retryable: true };
   }
 }

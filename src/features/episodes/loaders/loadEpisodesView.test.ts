@@ -99,30 +99,81 @@ describe('loadEpisodesView', () => {
     });
   });
 
-  it("returns status 'error' (does not throw) when the episodes request fails", async () => {
+  it("returns a retryable status 'error' (does not throw) and logs the cause when the episodes request fails", async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const repository = createFakeRepository({
       getEpisodesByIds: () => Promise.reject(new Error('boom')),
     });
 
     const result = await loadEpisodesView(repository, rick.id, morty.id);
 
-    expect(result.status).toBe('error');
-    expect(result).toHaveProperty('message', expect.any(String));
+    expect(result).toMatchObject({ status: 'error', retryable: true, message: expect.any(String) });
+    expect(consoleError).toHaveBeenCalledWith(expect.any(String), new Error('boom'));
   });
 
   it("returns status 'error' (does not throw) when the characters request fails", async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const repository = createFakeRepository({
       getCharactersByIds: () => Promise.reject(new Error('boom')),
     });
 
     await expect(loadEpisodesView(repository, rick.id, morty.id)).resolves.toMatchObject({
       status: 'error',
+      retryable: true,
     });
   });
 
-  it("returns status 'error' when a selected character does not exist", async () => {
+  it("returns a non-retryable status 'error' naming #2 when Character #2 does not exist", async () => {
     const result = await loadEpisodesView(createFakeRepository(), rick.id, 9999);
 
-    expect(result).toMatchObject({ status: 'error', message: expect.stringMatching(/#2/) });
+    expect(result).toEqual({
+      status: 'error',
+      message: 'Character #2 could not be found.',
+      retryable: false,
+      notFound: [2],
+    });
+  });
+
+  it('names Character #1 when it is the one that does not exist', async () => {
+    const result = await loadEpisodesView(createFakeRepository(), 9999, morty.id);
+
+    expect(result).toEqual({
+      status: 'error',
+      message: 'Character #1 could not be found.',
+      retryable: false,
+      notFound: [1],
+    });
+  });
+
+  it('names both characters when neither exists, and never requests episodes', async () => {
+    const repository = createFakeRepository();
+    const getEpisodesByIds = vi.spyOn(repository, 'getEpisodesByIds');
+
+    const result = await loadEpisodesView(repository, 9998, 9999);
+
+    expect(result).toEqual({
+      status: 'error',
+      message: 'Character #1 and Character #2 could not be found.',
+      retryable: false,
+      notFound: [1, 2],
+    });
+    expect(getEpisodesByIds).not.toHaveBeenCalled();
+  });
+
+  it('drops an episode the API did not return and warns about it', async () => {
+    const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const repository = createFakeRepository({
+      getEpisodesByIds: async () => [pilot, lawnmowerDog, mNightShaymAliens],
+    });
+
+    const result = await loadEpisodesView(repository, rick.id, morty.id);
+
+    expect(result).toMatchObject({
+      status: 'ready',
+      onlyA: [pilot],
+      shared: [lawnmowerDog],
+      onlyB: [mNightShaymAliens],
+    });
+    expect(consoleWarn).toHaveBeenCalledWith(expect.stringContaining('3'));
   });
 });

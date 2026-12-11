@@ -1,5 +1,5 @@
 import { EmptyState, ErrorState } from '@/shared/components';
-import type { Accent, Character, SlotKey } from '@/shared/types';
+import type { Accent, Character, Slot, SlotKey } from '@/shared/types';
 import type { EpisodesView } from '../loaders/loadEpisodesView';
 import { ColumnPreview } from './ColumnPreview';
 import { EpisodeColumn } from './EpisodeColumn';
@@ -10,6 +10,8 @@ import styles from './EpisodesSection.module.css';
 interface EpisodesSectionProps {
   view: EpisodesView;
   onRetry: () => void;
+  /** Way out of a selection the API does not know: clears those slots. */
+  onClear: (slots: Slot[]) => void;
 }
 
 type ColumnKey = 'onlyA' | 'shared' | 'onlyB';
@@ -48,7 +50,7 @@ function columnCopy(key: ColumnKey, first: Character, second: Character) {
 }
 
 /** Presentational: renders the server-decided episodes state machine. */
-export function EpisodesSection({ view, onRetry }: EpisodesSectionProps) {
+export function EpisodesSection({ view, onRetry, onClear }: EpisodesSectionProps) {
   if (view.status === 'missing') {
     return (
       <EpisodesFrame meta="Comparison · Waiting for selection">
@@ -77,7 +79,15 @@ export function EpisodesSection({ view, onRetry }: EpisodesSectionProps) {
   if (view.status === 'error') {
     return (
       <EpisodesFrame meta="Comparison · Error">
-        <ErrorState message={view.message} onRetry={onRetry} />
+        {view.retryable ? (
+          <ErrorState message={view.message} onRetry={onRetry} />
+        ) : (
+          <ErrorState
+            message={view.message}
+            actionLabel="Clear selection"
+            onRetry={() => onClear(view.notFound)}
+          />
+        )}
       </EpisodesFrame>
     );
   }

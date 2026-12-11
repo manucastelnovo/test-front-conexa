@@ -13,6 +13,18 @@ describe('ErrorState', () => {
 
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
+
+  it('names its action with actionLabel when retrying is not the way out', async () => {
+    const onRetry = vi.fn();
+    render(
+      <ErrorState message="Character #1 could not be found." actionLabel="Clear selection" onRetry={onRetry} />,
+    );
+
+    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
+
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('EmptyState', () => {

@@ -19,7 +19,8 @@ function jsonResponse(body: unknown, status = 200): Response {
 
 describe('rickAndMortyRepository', () => {
   let fetchMock: Mock<typeof fetch>;
-  const repository = createRickAndMortyRepository();
+  // No backoff in tests: the retry path runs without real waits.
+  const repository = createRickAndMortyRepository({ retryDelayMs: 0 });
 
   beforeEach(() => {
     fetchMock = vi.fn<typeof fetch>();
@@ -109,12 +110,60 @@ describe('rickAndMortyRepository', () => {
     expect(requestedUrl()).toBe(`${API}/episode/2,1`);
   });
 
-  it('throws a descriptive error on a non-OK response (500)', async () => {
-    fetchMock.mockResolvedValueOnce(jsonResponse({ error: 'Internal error' }, 500));
+  it('throws a descriptive error when a 500 persists after the retry', async () => {
+    fetchMock.mockImplementation(async () => jsonResponse({ error: 'Internal error' }, 500));
 
     await expect(repository.getCharacters(99)).rejects.toThrow(
       'Rick & Morty API 500: /character?page=99',
     );
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('retries once after a 429 and returns the data when the second attempt succeeds', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ error: 'Too many requests' }, 429))
+      .mockResolvedValueOnce(jsonResponse([rickDto, mortyDto]));
+
+    const result = await repository.getCharactersByIds([1, 2]);
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(requestedUrl(1)).toBe(`${API}/character/1,2`);
+    expect(result.map((c) => c.name)).toEqual(['Rick Sanchez', 'Morty Smith']);
+  });
+
+  it('gives up after one retry when the API keeps answering 429', async () => {
+    fetchMock.mockImplementation(async () => jsonResponse({ error: 'Too many requests' }, 429));
+
+    await expect(repository.getEpisodesByIds([1, 2])).rejects.toThrow(
+      'Rick & Morty API 429: /episode/1,2',
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('waits the backoff before retrying', async () => {
+    vi.useFakeTimers();
+    try {
+      fetchMock
+        .mockResolvedValueOnce(jsonResponse({ error: 'Bad gateway' }, 502))
+        .mockResolvedValueOnce(jsonResponse(pilotDto));
+      const pending = createRickAndMortyRepository({ retryDelayMs: 300 }).getEpisodesByIds([1]);
+
+      await vi.advanceTimersByTimeAsync(299);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
+
+      await expect(pending).resolves.toHaveLength(1);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not retry a network failure: the rejection reaches the caller', async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
+
+    await expect(repository.getCharactersByIds([1])).rejects.toThrow('fetch failed');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it.each([

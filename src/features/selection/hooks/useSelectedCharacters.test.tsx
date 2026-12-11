@@ -66,4 +66,23 @@ describe('useSelectedCharacters', () => {
 
     expect(push).toHaveBeenCalledWith('/?c1=', { scroll: false });
   });
+
+  it('clear(1, 2) removes both characters in a single navigation', () => {
+    setSearchParams('c1=1&c2=3&p1=2');
+    const { result } = renderHook(() => useSelectedCharacters());
+
+    act(() => result.current.clear(1, 2));
+
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(push).toHaveBeenCalledWith('/?p1=2', { scroll: false });
+  });
+
+  it('clear() with no slot does not navigate', () => {
+    setSearchParams('c1=1');
+    const { result } = renderHook(() => useSelectedCharacters());
+
+    act(() => result.current.clear());
+
+    expect(push).not.toHaveBeenCalled();
+  });
 });

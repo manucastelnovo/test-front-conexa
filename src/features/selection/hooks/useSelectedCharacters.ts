@@ -11,8 +11,8 @@ export interface SelectedCharacters {
   isPending: boolean;
   /** Selects `id` on `slot`. Returns false (and does nothing) if it is already selected on the other side. */
   select: (slot: Slot, id: number) => boolean;
-  /** Clears the selection of `slot`. */
-  clear: (slot: Slot) => void;
+  /** Clears the selection of every given slot, in one navigation. */
+  clear: (...slots: Slot[]) => void;
   setPage: (slot: Slot, page: number) => void;
 }
 
@@ -55,12 +55,15 @@ export function useSelectedCharacters(): SelectedCharacters {
   );
 
   const clear = useCallback(
-    (slot: Slot) =>
+    (...slots: Slot[]) => {
+      const [first] = slots;
+      if (first === undefined) return;
       navigate((params) => {
-        params.delete(slotKey(slot));
+        for (const slot of slots) params.delete(slotKey(slot));
         // A bare `/` would select the default character again: keep an empty key instead.
-        if (params.size === 0) params.set(slotKey(slot), '');
-      }),
+        if (params.size === 0) params.set(slotKey(first), '');
+      });
+    },
     [navigate],
   );
 
