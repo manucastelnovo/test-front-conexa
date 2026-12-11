@@ -8,6 +8,8 @@
   --po-muted: #536170;         /* secondary text (WCAG AA on canvas and surfaces) */
   --po-line: #D8E0CC;          /* soft borders */
   --po-dot: #C6D1B6;           /* canvas dot grid */
+  /* Dotted work surface (Character sections, jump button icon): a background layer, add a color under it. */
+  --po-dot-grid: radial-gradient(var(--po-dot) 1px, transparent 1px) 0 0 / 16px 16px;
 
   /* Accents (card background) + tint for decoration. Text on them is always --po-ink. */
   --po-yellow: #F5DC55;  --po-yellow-tint: #EACB2C;   /* Morty's shirt */

@@ -19,7 +19,7 @@ export function EpisodesFrame({ meta, action, children }: EpisodesFrameProps) {
           <p className={styles.meta} title={meta}>
             {meta}
           </p>
-          {/* Focusable by script only: the jump-to-episodes shortcut moves focus here. */}
+          {/* Focusable by script only: the section jump shortcut moves focus here. */}
           <h2 id={titleId} className={styles.title} tabIndex={-1}>
             Episodes
           </h2>

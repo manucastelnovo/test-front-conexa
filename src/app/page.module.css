@@ -21,9 +21,9 @@
   align-items: start;
 }
 
-.episodes {
+.anchor {
   min-width: 0;
-  /* The jump shortcut lands with a little air above the Episodes title. */
+  /* The jump shortcut lands with a little air above each section title. */
   scroll-margin-top: var(--po-4);
 }
 

@@ -7,3 +7,4 @@ export { AppHeader } from './AppHeader';
 export { PageIntro } from './PageIntro';
 export { FlightDivider } from './FlightDivider';
 export { CopyLinkButton } from './CopyLinkButton';
+export { SectionJumpButton } from './SectionJumpButton';

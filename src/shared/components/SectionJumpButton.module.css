@@ -1,6 +1,6 @@
 /*
  * Ink pill floating over the bottom-right corner, clear of the phone's safe areas. Only stacked
- * layouts (under 1024px) need it: on wide screens the episodes are already close.
+ * layouts (under 1024px) need it: on wide screens every section is already close.
  */
 .root {
   position: fixed;
@@ -24,22 +24,23 @@
     visibility 0.2s;
 }
 
-/* Page background color, so the icon reads as a window onto the page. Ink arrow on it (AA contrast). */
+/* Same dotted surface as the Character sections. Ink arrow on it (AA contrast). */
 .icon {
   display: grid;
   place-items: center;
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--po-canvas);
+  /* Grid anchored at 0 0 like the frame: four dots sit around the arrow, clear of it. */
+  background: var(--po-dot-grid), var(--po-surface);
   color: var(--po-ink);
 }
 
 .root:hover .icon {
-  background: var(--po-surface-2);
+  background-color: var(--po-surface-2);
 }
 
-/* Out of sight and out of the tab order, but still mounted, so showing it shifts nothing. */
+/* Until hydration: out of sight and out of the tab order, but mounted, so showing it shifts nothing. */
 .root[data-visible='false'] {
   visibility: hidden;
   opacity: 0;
