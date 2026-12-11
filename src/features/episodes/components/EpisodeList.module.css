@@ -16,3 +16,9 @@
   font-size: 13px;
   color: var(--po-ink-2);
 }
+
+.list:focus-visible {
+  outline: 2px solid var(--po-ink);
+  outline-offset: -2px;
+  border-radius: var(--po-r-sm);
+}

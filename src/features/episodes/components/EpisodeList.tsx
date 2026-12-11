@@ -13,7 +13,8 @@ export function EpisodeList({ episodes, emptyMessage }: EpisodeListProps) {
   }
 
   return (
-    <ul className={styles.list}>
+    // Scrollable list: focusable so keyboard users can scroll it (axe scrollable-region-focusable).
+    <ul className={styles.list} tabIndex={0}>
       {episodes.map((episode) => (
         <EpisodeItem key={episode.id} episode={episode} />
       ))}

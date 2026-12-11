@@ -27,11 +27,12 @@ export function CharacterCard({
   action,
 }: CharacterCardProps) {
   const id = useId();
-  const nameId = `${id}-name`;
   const metaId = `${id}-meta`;
   const reasonId = `${id}-reason`;
   const disabled = Boolean(disabledReason);
 
+  // "Stretched button" card: the button holds only the name (its accessible name matches its
+  // visible label, WCAG 2.5.3) and its ::after overlay makes the whole card clickable.
   return (
     <div
       className={styles.root}
@@ -39,38 +40,35 @@ export function CharacterCard({
       data-selected={selected}
       data-disabled={disabled}
     >
-      <button
-        type="button"
-        className={styles.select}
-        aria-pressed={selected}
-        aria-labelledby={nameId}
-        aria-describedby={disabled ? `${metaId} ${reasonId}` : metaId}
-        disabled={disabled}
-        onClick={() => onSelect(character)}
-      >
-        <Image
-          className={styles.image}
-          src={character.image}
-          alt={character.name}
-          width={96}
-          height={96}
-        />
-        <span className={styles.body}>
-          <span id={nameId} className={styles.name}>
-            {character.name}
-          </span>
-          <span id={metaId} className={styles.meta}>
-            <StatusBadge status={character.status} />
-            {` - ${character.species}`}
-          </span>
-          {disabled ? (
-            <span id={reasonId} className={styles.tag}>
-              {disabledReason}
-            </span>
-          ) : null}
-          {selected ? <span className={styles.tag}>Selected</span> : null}
+      <Image
+        className={styles.image}
+        src={character.image}
+        alt={character.name}
+        width={96}
+        height={96}
+      />
+      <div className={styles.body}>
+        <button
+          type="button"
+          className={styles.select}
+          aria-pressed={selected}
+          aria-describedby={disabled ? `${metaId} ${reasonId}` : metaId}
+          disabled={disabled}
+          onClick={() => onSelect(character)}
+        >
+          {character.name}
+        </button>
+        <span id={metaId} className={styles.meta}>
+          <StatusBadge status={character.status} />
+          {` - ${character.species}`}
         </span>
-      </button>
+        {disabled ? (
+          <span id={reasonId} className={styles.tag}>
+            {disabledReason}
+          </span>
+        ) : null}
+        {selected ? <span className={styles.tag}>Selected</span> : null}
+      </div>
       {action ? <div className={styles.action}>{action}</div> : null}
     </div>
   );
