@@ -35,7 +35,8 @@
 }
 
 .root[data-variant='chip'] .block {
-  width: 240px;
-  height: 44px;
+  width: var(--favorites-card-width, 240px);
+  height: var(--favorites-card-height, 44px);
+  margin-left: var(--favorites-layers-x, 0px);
   border-radius: var(--po-r-pill);
 }

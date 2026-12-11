@@ -17,6 +17,22 @@ test.describe('Favorites', () => {
     await expect(favorites.getByText('No favorites yet.')).toBeVisible();
   });
 
+  test('adding the first favorite does not shift the layout', async ({ page }) => {
+    await page.goto('/');
+    const favorites = await openFavorites(page);
+    await expect(favorites.getByText('No favorites yet.')).toBeVisible();
+    const label = favorites.getByRole('heading', { name: 'Favorites' });
+    const columns = characterSection(page, 1);
+    const before = { label: await label.boundingBox(), columns: await columns.boundingBox() };
+
+    await columns.getByRole('button', { name: `Add ${RICK} to favorites`, exact: true }).click();
+    await expect(favorites.getByRole('button', { name: /^Show favorites:/ })).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 0));
+
+    expect(await label.boundingBox()).toEqual(before.label);
+    expect(await columns.boundingBox()).toEqual(before.columns);
+  });
+
   test('persists a favorite across reloads and uses it as Character #2', async ({ page }) => {
     await page.goto('/');
     await selectCharacter(page, 1, RICK, 1);

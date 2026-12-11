@@ -6,7 +6,7 @@
 .deck {
   position: relative;
   display: block;
-  padding: 12px 0 0 20px;
+  padding: var(--favorites-layers-y, 12px) 0 0 var(--favorites-layers-x, 20px);
   border-radius: var(--po-r-pill);
   text-align: left;
 }
@@ -23,8 +23,9 @@
   display: flex;
   align-items: center;
   gap: var(--po-2);
-  width: 240px;
-  height: 44px;
+  box-sizing: border-box;
+  width: var(--favorites-card-width, 240px);
+  height: var(--favorites-card-height, 44px);
   padding: 0 var(--po-3) 0 6px;
   border: var(--po-stroke);
   background: var(--po-surface-2);
@@ -32,8 +33,8 @@
 
 .layer {
   position: absolute;
-  top: 12px;
-  left: 20px;
+  top: var(--favorites-layers-y, 12px);
+  left: var(--favorites-layers-x, 20px);
   right: 0;
   bottom: 0;
   border: 1px solid var(--po-ink);

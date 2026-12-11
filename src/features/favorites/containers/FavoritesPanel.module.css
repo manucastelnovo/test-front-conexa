@@ -1,9 +1,12 @@
 /*
- * Reserves the deck's full height (44px card + 12px for the peeking layers) in every state,
- * so going from empty/loading to the first favorite never shifts the page.
+ * Every state (empty, loading, deck) fills the same slot: a 240x44 card with 20px on the left
+ * and 12px on top for the deck's peeking layers. Going to the first favorite shifts nothing.
  */
 .root {
+  --favorites-card-width: 240px;
   --favorites-card-height: 44px;
+  --favorites-layers-x: 20px;
+  --favorites-layers-y: 12px;
 
   position: relative;
   display: flex;
@@ -11,7 +14,7 @@
   justify-content: flex-end;
   gap: var(--po-3);
   min-width: 0;
-  min-height: calc(var(--favorites-card-height) + 12px);
+  min-height: calc(var(--favorites-card-height) + var(--favorites-layers-y));
 }
 
 /* Same height as the card, so the label stays centered on it. */
@@ -47,13 +50,15 @@
   flex-wrap: wrap;
   align-content: center;
   column-gap: 0.3em;
+  box-sizing: border-box;
+  width: var(--favorites-card-width);
   min-height: var(--favorites-card-height);
-  padding: 6px var(--po-4);
+  margin-left: var(--favorites-layers-x);
+  padding: 4px var(--po-5);
   line-height: 1.2;
   border: 1px dashed var(--po-dot);
   border-radius: var(--po-r-pill);
-  font-size: 13px;
-  white-space: nowrap;
+  font-size: 12px;
 }
 
 .emptyTitle {
@@ -67,12 +72,5 @@
 @media (max-width: 1023px) {
   .root {
     justify-content: flex-start;
-  }
-}
-
-@media (max-width: 767px) {
-  .empty {
-    white-space: normal;
-    border-radius: var(--po-r-md);
   }
 }
