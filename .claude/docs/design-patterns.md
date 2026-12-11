@@ -15,7 +15,7 @@ Companion docs: [`rendering-strategies.md`](./rendering-strategies.md) (where da
 | Framework | Next.js (latest stable, App Router), TypeScript strict | The position asks for Next.js |
 | API | REST (`https://rickandmortyapi.com/api`) | Batch endpoints (`/character/1,2`, `/episode/1,2,3`) solve every need in one request each; GraphQL adds a client for no gain |
 | Caching | `fetch` with `next: { revalidate }` | Works with or without `cacheComponents`; `cacheComponents` / `"use cache"` stays **off** (see `rendering-strategies.md` §3) |
-| Styling | CSS Modules + the Pastel Ops tokens (`skill-ui.md`) | Zero runtime, tokens as CSS variables |
+| Styling | CSS Modules + the Pastel Ops tokens ([`pastel-ops-ui` skill](../skills/pastel-ops-ui/SKILL.md)) | Zero runtime, tokens as CSS variables |
 | Client state | URL (selection, pages) + Zustand (favorites only) | Section 7 and 8 |
 
 ---

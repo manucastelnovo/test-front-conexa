@@ -67,10 +67,10 @@ src/
 
 The detailed reasoning lives in the guides this project was built from:
 
-- [`design-patterns.md`](./design-patterns.md): architecture and patterns
-- [`rendering-strategies.md`](./rendering-strategies.md): SSR, caching and client components
-- [`testing-strategy.md`](./testing-strategy.md): test pyramid and catalog
-- [`skill-ui.md`](./skill-ui.md): the "Pastel Ops" visual system
+- [`design-patterns.md`](./.claude/docs/design-patterns.md): architecture and patterns
+- [`rendering-strategies.md`](./.claude/docs/rendering-strategies.md): SSR, caching and client components
+- [`testing-strategy.md`](./.claude/docs/testing-strategy.md): test pyramid and catalog
+- [`pastel-ops-ui`](./.claude/skills/pastel-ops-ui/SKILL.md): the "Pastel Ops" visual system
 
 ## Notes
 

@@ -1,5 +1,5 @@
 ---
-name: test-front-conexa
+name: pastel-ops-ui
 description: Aplica el estilo visual 'pastel ops' (crema, sidebar negro, tarjetas lima/coral/lavanda/menta, etiquetas mono) y sus componentes al crear o rediseñar páginas, dashboards o apps web.
 ---
 
