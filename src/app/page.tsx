@@ -1,6 +1,11 @@
 import { Suspense } from 'react';
 import { CharacterColumn, CharacterSectionSkeleton } from '@/features/characters';
-import { EpisodesColumn, EpisodesSectionSkeleton } from '@/features/episodes';
+import {
+  EPISODES_ANCHOR_ID,
+  EpisodesColumn,
+  EpisodesSectionSkeleton,
+  JumpToEpisodesButton,
+} from '@/features/episodes';
 import { FavoritesPanel } from '@/features/favorites';
 import { FlightDivider, PageIntro } from '@/shared/components';
 import { PRODUCT_NAME, PRODUCT_TAGLINE } from '@/shared/constants/brand';
@@ -43,10 +48,16 @@ export default async function Home({ searchParams }: HomeProps) {
         Keyed by the pair: a new pair is a new boundary, so its skeleton shows right away.
         Without the key, the selection transition would hold the whole page (and keep the
         clicked column dimmed) until the uncached episode comparison finished loading.
+        The wrapper around it is stable: the jump shortcut observes and scrolls to it.
       */}
-      <Suspense key={`${selection.c1}-${selection.c2}`} fallback={<EpisodesSectionSkeleton />}>
-        <EpisodesColumn c1={selection.c1} c2={selection.c2} />
-      </Suspense>
+      <div id={EPISODES_ANCHOR_ID} className={styles.episodes}>
+        <Suspense key={`${selection.c1}-${selection.c2}`} fallback={<EpisodesSectionSkeleton />}>
+          <EpisodesColumn c1={selection.c1} c2={selection.c2} />
+        </Suspense>
+      </div>
+
+      {/* Rendered once, outside the keyed boundary, so a new pair never remounts it. */}
+      <JumpToEpisodesButton />
     </div>
   );
 }

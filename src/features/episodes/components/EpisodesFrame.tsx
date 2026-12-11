@@ -14,7 +14,8 @@ export function EpisodesFrame({ meta, children }: EpisodesFrameProps) {
     <section className={styles.root} aria-labelledby={titleId}>
       <header className={styles.header}>
         <p className={styles.meta}>{meta}</p>
-        <h2 id={titleId} className={styles.title}>
+        {/* Focusable by script only: the jump-to-episodes shortcut moves focus here. */}
+        <h2 id={titleId} className={styles.title} tabIndex={-1}>
           Episodes
         </h2>
       </header>
