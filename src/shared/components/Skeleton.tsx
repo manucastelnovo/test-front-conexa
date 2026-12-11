@@ -10,11 +10,12 @@ interface SkeletonProps {
 
 export function Skeleton({ label, count = 6, variant = 'card' }: SkeletonProps) {
   return (
-    <div className={styles.root} data-variant={variant} role="status" aria-busy="true">
+    <output className={styles.root} data-variant={variant} aria-busy="true">
       <span className="visually-hidden">{label}</span>
       {Array.from({ length: count }, (_, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: static, identical placeholders that never reorder.
         <span key={index} className={styles.block} aria-hidden="true" />
       ))}
-    </div>
+    </output>
   );
 }

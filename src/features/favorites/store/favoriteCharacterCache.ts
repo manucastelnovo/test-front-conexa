@@ -14,7 +14,7 @@ let version = 0;
 
 function emit() {
   version += 1;
-  listeners.forEach((listener) => listener());
+  for (const listener of listeners) listener();
 }
 
 export function rememberCharacters(list: readonly Character[]): void {
@@ -31,7 +31,7 @@ export function rememberCharacters(list: readonly Character[]): void {
 export function markUnresolvable(ids: readonly number[]): void {
   const fresh = ids.filter((id) => !characters.has(id) && !unresolvable.has(id));
   if (fresh.length === 0) return;
-  fresh.forEach((id) => unresolvable.add(id));
+  for (const id of fresh) unresolvable.add(id);
   emit();
 }
 

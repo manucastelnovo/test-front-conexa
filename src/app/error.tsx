@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import styles from './error.module.css';
 
 /** Last-resort boundary: expected API failures are handled per section by the loaders. */
-export default function Error({ error, retry }: { error: unknown; retry: () => void }) {
+export default function ErrorPage({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
     console.error(error);
   }, [error]);

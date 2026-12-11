@@ -13,7 +13,7 @@ export function EpisodeList({ episodes, emptyMessage }: EpisodeListProps) {
   }
 
   return (
-    // Scrollable list: focusable so keyboard users can scroll it (axe scrollable-region-focusable).
+    // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable list must be keyboard-focusable (axe scrollable-region-focusable).
     <ul className={styles.list} tabIndex={0}>
       {episodes.map((episode) => (
         <EpisodeItem key={episode.id} episode={episode} />

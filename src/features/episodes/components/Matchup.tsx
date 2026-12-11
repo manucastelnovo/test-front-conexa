@@ -38,6 +38,7 @@ interface MatchupProps {
 /** The two compared characters, #1 (lime) versus #2 (coral), on top of the episode lists. */
 export function Matchup({ first, second }: MatchupProps) {
   return (
+    // biome-ignore lint/a11y/useSemanticElements: <fieldset> is for form controls; this only groups two summaries.
     <div className={styles.root} role="group" aria-label="Compared characters">
       <Contender character={first} slot={1} />
       <span className={styles.versus}>

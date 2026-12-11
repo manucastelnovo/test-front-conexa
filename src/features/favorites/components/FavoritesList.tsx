@@ -16,7 +16,7 @@ export function FavoritesList({ characters, selectedIds, onUse, onRemove }: Favo
   const isTaken = (id: number) => id === selectedIds.c1 || id === selectedIds.c2;
 
   return (
-    // Scrolls when long, so it must be keyboard-focusable (axe: scrollable-region-focusable).
+    // biome-ignore lint/a11y/noNoninteractiveTabindex: scrolls when long, so it must be keyboard-focusable (axe scrollable-region-focusable).
     <ul className={styles.list} aria-label="Favorite characters" tabIndex={0}>
       {characters.map((character) => (
         <li key={character.id} className={styles.item}>

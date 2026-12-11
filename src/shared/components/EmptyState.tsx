@@ -13,6 +13,7 @@ interface EmptyStateProps {
 
 export function EmptyState({ label, message, hint, action }: EmptyStateProps) {
   return (
+    // biome-ignore lint/a11y/useSemanticElements: <output> only allows phrasing content, and this holds paragraphs.
     <div className={styles.root} role="status">
       {label ? <p className={styles.label}>{label}</p> : null}
       <p className={styles.message}>{message}</p>
