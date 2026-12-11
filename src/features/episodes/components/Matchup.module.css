@@ -1,14 +1,5 @@
-/* The duel on top, the stats line under it; both fill the fixed lead row of the episodes body. */
-.root {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) var(--matchup-stats-height, 28px);
-  gap: var(--po-2);
-  min-width: 0;
-  min-height: 0;
-}
-
 /* #1 on the left, #2 mirrored on the right, a black "vs" badge between them. */
-.duel {
+.root {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   /* Contenders fill the fixed lead row; their content stays centered inside. */
@@ -94,54 +85,9 @@
   text-transform: uppercase;
 }
 
-/* One line in the shared color: what both characters have in common. Text stays ink (AA). */
-.stats {
-  display: flex;
-  align-items: center;
-  gap: var(--po-4);
-  min-width: 0;
-  overflow: hidden;
-  padding: 0 var(--po-4);
-  border: var(--po-stroke);
-  border-radius: var(--po-r-pill);
-  background: var(--po-shared);
-  color: var(--po-ink);
-}
-
-.stat {
-  display: flex;
-  align-items: baseline;
-  gap: var(--po-2);
-  min-width: 0;
-  white-space: nowrap;
-}
-
-.stat dt {
-  font: 500 0.625rem var(--po-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.stat dd {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
 @media (max-width: 560px) {
-  .duel {
+  .root {
     gap: var(--po-2);
-  }
-
-  .stats {
-    gap: var(--po-3);
-    padding: 0 var(--po-3);
-  }
-
-  /* Phones keep the two short stats on one line; the season list is the one that would not fit. */
-  .stat[data-stat='seasons'] {
-    display: none;
   }
 
   .contender {

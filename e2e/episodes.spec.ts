@@ -47,10 +47,6 @@ test.describe('Episode comparison', () => {
     await page.goto('/?c1=1&c2=3');
 
     await expectRickAndSummerEpisodes(page);
-    // 42 shared out of 51 distinct episodes.
-    await expect(page.getByRole('group', { name: 'Compared characters' })).toContainText(
-      '82% · 42 of 51',
-    );
     await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible();
   });
 });

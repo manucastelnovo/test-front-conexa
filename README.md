@@ -15,13 +15,13 @@ Pick one character in each column and see which episodes only the first appears 
 - **Validation:** the episode sections stay hidden until both characters are selected, and the message says which one is missing. The same character cannot be picked on both sides.
 - **Shareable state:** selection and pages live in the URL (`/?c1=1&c2=3&p1=1&p2=1`), so links reproduce the result and the Back button works.
 - **Favorites** saved in the browser, with "Use as #1 / #2" shortcuts.
-- **Matchup stats and link previews:** shared %, seasons in common and first episode together; a "Copy link" button, and every shared link gets its own Open Graph image.
+- **Link previews:** a "Copy link" button, and every shared link gets its own Open Graph image.
 - Loading skeletons per section, error states with Retry, empty states, and a recoverable out-of-range page.
 - Responsive (full-width layout, columns stack on mobile, favorites scroll horizontally) and accessible (checked with axe).
 
 ## Beyond the brief
 
-- **Matchup header with stats:** who is compared (#1 vs #2, in their role colors) plus the shared percentage, the seasons they share and the first episode they meet in, computed by a pure, fully tested function (`matchupStats`).
+- **Matchup header:** who is compared (#1 vs #2, in their role colors), right above the three lists.
 - **Favorites deck:** a stacked card that opens into a list with `#1` / `#2` shortcuts, persisted per browser.
 - **Copy link + Open Graph preview:** the URL is the whole state, so "Copy link" shares the exact comparison, and `/og?c1&c2` renders a 1200×630 preview with both avatars and the three counts (a generic branded card for anything else, never an error).
 - **Optimistic selection:** a clicked card is selected instantly (`useOptimistic`) while the server renders the new comparison.
@@ -66,7 +66,7 @@ src/
   app/            page.tsx reads the URL and composes the features (no logic); og/route.tsx renders link previews
   features/
     characters/   cards, list, pagination, server loader
-    episodes/     splitEpisodes + matchupStats (pure rules), loaders, the three sections
+    episodes/     splitEpisodes (pure rule), loaders, the three sections
     selection/    URL state: parseSelection + useSelectedCharacters
     favorites/    Zustand store (persisted), panel, favorite button
   services/       REST repository + adapters (the only code that knows the API)

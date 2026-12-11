@@ -4,8 +4,7 @@
  * inside their column instead.
  */
 .root {
-  /* 500px of lead row and columns, plus the 36px matchup stats line, so columns keep their size. */
-  --episodes-body-height: 536px;
+  --episodes-body-height: 500px;
 
   display: grid;
   gap: var(--po-4);
@@ -64,6 +63,6 @@
 /* Columns stack: three fixed 320px columns plus the gaps between them. */
 @media (max-width: 1023px) {
   .root {
-    --episodes-body-height: calc(3 * 320px + 2 * var(--po-4) + 36px);
+    --episodes-body-height: calc(3 * 320px + 2 * var(--po-4));
   }
 }

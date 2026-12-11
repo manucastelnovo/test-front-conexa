@@ -1,7 +1,6 @@
 import Image from 'next/image';
 import { StatusBadge } from '@/shared/components';
 import type { Character, Slot } from '@/shared/types';
-import type { MatchupStats } from '../domain/matchupStats';
 import styles from './Matchup.module.css';
 
 interface ContenderProps {
@@ -31,48 +30,22 @@ function Contender({ character, slot }: ContenderProps) {
   );
 }
 
-function seasonsLabel(seasons: number[]): string {
-  return seasons.length === 0 ? 'None' : seasons.join(', ');
-}
-
 interface MatchupProps {
   first: Character;
   second: Character;
-  stats: MatchupStats;
 }
 
-/**
- * The two compared characters, #1 versus #2 (role colors `--po-first` / `--po-second`), on top of
- * the episode lists, with a one-line summary of what they share (`--po-shared`) under them.
- */
-export function Matchup({ first, second, stats }: MatchupProps) {
-  const { firstShared } = stats;
-
+/** The two compared characters, #1 versus #2 (role colors `--po-first` / `--po-second`), on top of the episode lists. */
+export function Matchup({ first, second }: MatchupProps) {
   return (
     // biome-ignore lint/a11y/useSemanticElements: <fieldset> is for form controls; this only groups two summaries.
     <div className={styles.root} role="group" aria-label="Compared characters">
-      <div className={styles.duel}>
-        <Contender character={first} slot={1} />
-        <span className={styles.versus}>
-          <span aria-hidden="true">vs</span>
-          <span className="visually-hidden">versus</span>
-        </span>
-        <Contender character={second} slot={2} />
-      </div>
-      <dl className={styles.stats}>
-        <div className={styles.stat}>
-          <dt>Shared</dt>
-          <dd>{`${stats.sharedPercent}% · ${stats.sharedCount} of ${stats.totalCount}`}</dd>
-        </div>
-        <div className={styles.stat} data-stat="seasons">
-          <dt>Seasons together</dt>
-          <dd>{seasonsLabel(stats.seasons)}</dd>
-        </div>
-        <div className={styles.stat}>
-          <dt>First together</dt>
-          <dd title={firstShared?.name}>{firstShared ? firstShared.code : 'Never'}</dd>
-        </div>
-      </dl>
+      <Contender character={first} slot={1} />
+      <span className={styles.versus}>
+        <span aria-hidden="true">vs</span>
+        <span className="visually-hidden">versus</span>
+      </span>
+      <Contender character={second} slot={2} />
     </div>
   );
 }

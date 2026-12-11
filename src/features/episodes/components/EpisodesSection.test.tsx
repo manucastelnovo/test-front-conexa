@@ -54,25 +54,6 @@ describe('EpisodesSection', () => {
     expect(matchup).toHaveTextContent(`versus02 · Character #2${morty.name}`);
   });
 
-  it('sums up what the pair shares under the matchup', async () => {
-    render(<EpisodesSection view={await viewFor(rick.id, morty.id)} onRetry={vi.fn()} onClear={vi.fn()} />);
-
-    const matchup = screen.getByRole('group', { name: 'Compared characters' });
-    expect(within(matchup).getAllByRole('definition')).toHaveLength(3);
-    expect(matchup).toHaveTextContent('Shared50% · 2 of 4');
-    expect(matchup).toHaveTextContent('Seasons together1');
-    expect(matchup).toHaveTextContent('First togetherS01E02');
-  });
-
-  it('says the pair never meets when they share no episode', async () => {
-    render(<EpisodesSection view={await viewFor(rick.id, birdperson.id)} onRetry={vi.fn()} onClear={vi.fn()} />);
-
-    const matchup = screen.getByRole('group', { name: 'Compared characters' });
-    expect(matchup).toHaveTextContent('Shared0% · 0 of 4');
-    expect(matchup).toHaveTextContent('Seasons togetherNone');
-    expect(matchup).toHaveTextContent('First togetherNever');
-  });
-
   it('offers to copy the link only once both characters are loaded', async () => {
     const { unmount } = render(
       <EpisodesSection view={await viewFor(rick.id, null)} onRetry={vi.fn()} onClear={vi.fn()} />,

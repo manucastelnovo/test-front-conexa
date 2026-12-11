@@ -1,6 +1,5 @@
 import { CopyLinkButton, EmptyState, ErrorState } from '@/shared/components';
 import type { Accent, Character, Slot, SlotKey } from '@/shared/types';
-import { matchupStats } from '../domain/matchupStats';
 import type { EpisodesView } from '../loaders/loadEpisodesView';
 import { ColumnPreview } from './ColumnPreview';
 import { EpisodeColumn } from './EpisodeColumn';
@@ -97,7 +96,7 @@ export function EpisodesSection({ view, onRetry, onClear }: EpisodesSectionProps
     >
       {/* Same slot as the waiting status: who is being compared, right above the lists. */}
       <div className={styles.ready}>
-        <Matchup first={first} second={second} stats={matchupStats(view)} />
+        <Matchup first={first} second={second} />
         <div className={styles.columns}>
           {COLUMNS.map(({ key, title, accent }) => (
             <EpisodeColumn
