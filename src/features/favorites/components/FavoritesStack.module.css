@@ -1,4 +1,6 @@
 .root {
+  --deck-motion: 0.45s cubic-bezier(0.22, 1, 0.36, 1); /* ease-out: quick start, soft landing */
+
   position: relative;
 }
 
@@ -14,7 +16,32 @@
 .card,
 .layer {
   border-radius: var(--po-r-pill);
-  transition: transform 0.2s ease;
+  transition: transform var(--deck-motion);
+}
+
+/*
+ * Adding a favorite: the new card settles onto the deck while the previous top card (now a
+ * freshly mounted layer) slides back from the front; existing layers glide one step further.
+ */
+.card {
+  animation: card-settle var(--deck-motion);
+}
+
+.layer {
+  animation: layer-slide-back var(--deck-motion);
+}
+
+@keyframes card-settle {
+  from {
+    opacity: 0;
+    transform: translate(4px, -10px) scale(0.98);
+  }
+}
+
+@keyframes layer-slide-back {
+  from {
+    transform: translate(0, 0);
+  }
 }
 
 .card {
@@ -119,6 +146,14 @@
 
 .popover[hidden] {
   display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .layer {
+    transition: none;
+    animation: none;
+  }
 }
 
 @media (max-width: 1023px) {

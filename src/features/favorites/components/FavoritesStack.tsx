@@ -87,7 +87,8 @@ export function FavoritesStack({ characters, selectedIds, onUse, onRemove }: Fav
               />
             );
           })}
-        <span className={styles.card} data-depth={0}>
+        {/* Keyed by id: a new favorite remounts the top card, which plays its entrance. */}
+        <span key={top.id} className={styles.card} data-depth={0}>
           <Image className={styles.avatar} src={top.image} alt="" width={28} height={28} />
           <span className={styles.name}>{top.name}</span>
           {hiddenCount > 0 ? <span className={styles.more}>{`+${hiddenCount}`}</span> : null}
