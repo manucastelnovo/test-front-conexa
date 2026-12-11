@@ -97,7 +97,8 @@
  */
 .waiting,
 .ready {
-  --episodes-lead-height: 96px;
+  /* The matchup duel (96px) plus its stats line (28px) and the gap between them. */
+  --episodes-lead-height: 132px;
 
   display: grid;
   grid-template-rows: var(--episodes-lead-height) minmax(0, 1fr);
@@ -120,8 +121,8 @@
 @media (max-width: 560px) {
   .waiting,
   .ready {
-    /* The waiting hint wraps to two lines on phones. */
-    --episodes-lead-height: 112px;
+    /* The waiting hint wraps to two lines on phones; the duel is 112px there. */
+    --episodes-lead-height: 148px;
   }
 }
 

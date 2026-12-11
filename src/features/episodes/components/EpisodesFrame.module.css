@@ -4,7 +4,8 @@
  * inside their column instead.
  */
 .root {
-  --episodes-body-height: 500px;
+  /* 500px of lead row and columns, plus the 36px matchup stats line, so columns keep their size. */
+  --episodes-body-height: 536px;
 
   display: grid;
   gap: var(--po-4);
@@ -13,7 +14,21 @@
 
 .header {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--po-4);
+}
+
+.heading {
+  display: grid;
   gap: var(--po-1);
+  min-width: 0;
+}
+
+/* Header actions (copy link) sit at the title's baseline; the slot is empty in other states. */
+.action {
+  display: flex;
+  align-items: center;
 }
 
 .body {
@@ -28,7 +43,11 @@
   align-content: start;
 }
 
+/* One line in every state: a long pair of names next to the action must not grow the header. */
 .meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font: 500 0.6875rem var(--po-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -45,6 +64,6 @@
 /* Columns stack: three fixed 320px columns plus the gaps between them. */
 @media (max-width: 1023px) {
   .root {
-    --episodes-body-height: calc(3 * 320px + 2 * var(--po-4));
+    --episodes-body-height: calc(3 * 320px + 2 * var(--po-4) + 36px);
   }
 }
