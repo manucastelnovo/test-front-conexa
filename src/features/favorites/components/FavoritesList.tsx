@@ -16,7 +16,8 @@ export function FavoritesList({ characters, selectedIds, onUse, onRemove }: Favo
   const isTaken = (id: number) => id === selectedIds.c1 || id === selectedIds.c2;
 
   return (
-    <ul className={styles.list} aria-label="Favorite characters">
+    // Scrolls horizontally, so it must be keyboard-focusable (axe: scrollable-region-focusable).
+    <ul className={styles.list} aria-label="Favorite characters" tabIndex={0}>
       {characters.map((character) => (
         <li key={character.id} className={styles.item}>
           <div className={styles.identity}>
@@ -26,7 +27,6 @@ export function FavoritesList({ characters, selectedIds, onUse, onRemove }: Favo
               <p className={styles.meta}>{`${character.status} · ${character.species}`}</p>
             </div>
             <FavoriteButton
-              tone="dark"
               characterName={character.name}
               isFavorite
               onToggle={() => onRemove(character)}

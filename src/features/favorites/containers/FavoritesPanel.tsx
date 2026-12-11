@@ -16,7 +16,7 @@ interface FavoritesPanelProps {
 
 const NO_IDS: number[] = [];
 
-/** Sidebar panel: favorites from localStorage, resolved through the repository. */
+/** Horizontal favorites rail: favorites from localStorage, resolved through the repository. */
 export function FavoritesPanel({ repository }: FavoritesPanelProps) {
   const titleId = useId();
   const hydrated = useFavoritesHydrated();

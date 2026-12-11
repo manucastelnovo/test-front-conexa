@@ -19,12 +19,6 @@
   color: var(--po-lime);
 }
 
-.root[data-tone='dark'] {
-  border-color: #edebe4;
-  background: transparent;
-  color: var(--po-lime);
-}
-
 .root:disabled {
   cursor: wait;
   opacity: 0.6;

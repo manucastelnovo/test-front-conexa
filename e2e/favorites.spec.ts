@@ -1,33 +1,23 @@
 import { expect, test, type Page } from '@playwright/test';
 import { SUMMER, characterCard, characterSection, selectCharacter, RICK } from './helpers';
 
-/** On mobile the favorites live in a drawer behind the "Favorites" toggle of the top bar. */
-async function openFavorites(page: Page, isMobile: boolean) {
-  const sidebar = page.getByRole('complementary', { name: 'Sidebar' });
-  if (isMobile) {
-    const toggle = sidebar.getByRole('button', { name: 'Favorites', exact: true });
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  }
-  const favorites = sidebar.getByRole('region', { name: 'Favorites' });
+/** Favorites rail between the page header and the character columns (all viewports). */
+async function openFavorites(page: Page) {
+  const favorites = page.getByRole('region', { name: 'Favorites', exact: true });
   await expect(favorites).toBeVisible();
   return favorites;
 }
 
 test.describe('Favorites', () => {
-  test('starts empty', async ({ page, isMobile }) => {
+  test('starts empty', async ({ page }) => {
     await page.goto('/');
 
-    const favorites = await openFavorites(page, isMobile);
+    const favorites = await openFavorites(page);
 
     await expect(favorites.getByText('No favorites yet.')).toBeVisible();
   });
 
-  test('persists a favorite across reloads and uses it as Character #2', async ({
-    page,
-    isMobile,
-  }) => {
+  test('persists a favorite across reloads and uses it as Character #2', async ({ page }) => {
     await page.goto('/');
     await selectCharacter(page, 1, RICK, 1);
 
@@ -45,7 +35,7 @@ test.describe('Favorites', () => {
 
     await page.reload();
 
-    const favorites = await openFavorites(page, isMobile);
+    const favorites = await openFavorites(page);
     const item = favorites
       .getByRole('list', { name: 'Favorite characters' })
       .getByRole('listitem')

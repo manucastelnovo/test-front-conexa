@@ -15,7 +15,7 @@ Pick one character in each column and see which episodes only the first appears 
 - **Swap** button to flip Character #1 and #2.
 - **Favorites** saved in the browser, with "Use as #1 / #2" shortcuts.
 - Loading skeletons per section, error states with Retry, empty states, and a recoverable out-of-range page.
-- Responsive (stacked on mobile, sidebar becomes a top bar with a favorites drawer) and accessible (checked with axe).
+- Responsive (full-width layout, columns stack on mobile, favorites scroll horizontally) and accessible (checked with axe).
 
 ## Getting started
 

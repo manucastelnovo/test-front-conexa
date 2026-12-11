@@ -1,44 +1,46 @@
 .root {
   display: grid;
   gap: var(--po-3);
+  min-width: 0;
 }
 
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: var(--po-2);
 }
 
 .title {
   font: 500 11px var(--po-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #a9a69d;
+  color: var(--po-muted);
 }
 
 .count {
   padding: 2px 8px;
   border-radius: var(--po-r-pill);
-  background: var(--po-lime);
+  background: var(--po-ink);
   font: 500 11px var(--po-mono);
-  color: var(--po-ink);
+  color: var(--po-lime);
 }
 
 .empty {
-  display: grid;
-  gap: var(--po-1);
-  padding: var(--po-4);
-  border: 1px dashed #5a5852;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--po-1) var(--po-2);
+  padding: var(--po-3) var(--po-4);
+  border: 1px dashed var(--po-dot);
   border-radius: var(--po-r-md);
 }
 
 .emptyTitle {
   font-size: 14px;
   font-weight: 600;
-  color: #edebe4;
 }
 
 .emptyHint {
-  font-size: 12px;
-  color: #a9a69d;
+  font-size: 13px;
+  color: var(--po-muted);
 }

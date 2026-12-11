@@ -1,0 +1,69 @@
+.root {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--po-4);
+  min-height: 64px;
+  padding: var(--po-3) var(--po-6);
+  border-bottom: 1px solid var(--po-line);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+/* Lime (#1) and coral (#2) meet in lilac (shared): the app's color legend as a logo. */
+.logoMark {
+  display: grid;
+  grid-template-columns: repeat(2, 10px);
+  gap: 3px;
+}
+
+.logoMark span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--po-ink);
+}
+
+.logoMark [data-tone='lime'] {
+  background: var(--po-lime);
+}
+
+.logoMark [data-tone='coral'] {
+  background: var(--po-coral);
+}
+
+.logoMark [data-tone='lilac'] {
+  background: var(--po-lilac);
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  gap: var(--po-3);
+}
+
+.source {
+  font: 500 10px var(--po-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--po-muted);
+}
+
+@media (max-width: 767px) {
+  .root {
+    min-height: 56px;
+    padding: var(--po-3) var(--po-4);
+  }
+
+  .source {
+    display: none;
+  }
+}

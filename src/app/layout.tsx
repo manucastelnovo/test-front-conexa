@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
-import { Suspense, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Inter_Tight, JetBrains_Mono } from 'next/font/google';
-import { FavoritesPanel } from '@/features/favorites';
-import { AppSidebar } from '@/shared/components';
+import { AppHeader } from '@/shared/components';
 import './globals.css';
 import styles from './layout.module.css';
 
@@ -31,12 +30,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
     <html lang="en" className={`${interTight.variable} ${jetBrainsMono.variable}`}>
       <body>
         <div className={styles.frame}>
-          <AppSidebar productName={PRODUCT_NAME}>
-            {/* Reads the URL (useSearchParams) and localStorage: client-only, behind a boundary. */}
-            <Suspense fallback={null}>
-              <FavoritesPanel />
-            </Suspense>
-          </AppSidebar>
+          <AppHeader productName={PRODUCT_NAME} />
           <main className={styles.main}>{children}</main>
         </div>
       </body>

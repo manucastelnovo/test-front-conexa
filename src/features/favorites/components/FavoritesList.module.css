@@ -1,14 +1,22 @@
 .list {
-  display: grid;
-  gap: var(--po-2);
+  display: flex;
+  gap: var(--po-3);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-bottom: var(--po-2);
+  border-radius: var(--po-r-md);
 }
 
 .item {
+  flex: none;
   display: grid;
   gap: var(--po-2);
-  padding: 10px;
+  width: 248px;
+  padding: var(--po-3);
+  border: 1px solid var(--po-line);
   border-radius: var(--po-r-md);
-  background: #1e1e1e;
+  background: var(--po-surface-2);
+  scroll-snap-align: start;
 }
 
 .identity {
@@ -36,14 +44,13 @@
   font-weight: 600;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: #edebe4;
 }
 
 .meta {
   font: 500 10px var(--po-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #a9a69d;
+  color: var(--po-muted);
 }
 
 .actions {
@@ -71,6 +78,7 @@
 
 .use:disabled {
   cursor: not-allowed;
-  background: var(--po-ink-2);
-  color: #a9a69d;
+  border-color: var(--po-line);
+  background: var(--po-canvas);
+  color: var(--po-muted);
 }
