@@ -1,45 +1,47 @@
 .root {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--po-4);
-  min-height: 64px;
-  padding: var(--po-3) var(--po-6);
-  border-bottom: 1px solid var(--po-line);
+  min-height: 48px;
+  padding: var(--po-2) var(--po-6);
+}
+
+/* Divider that fades out to the right, so it frames the brand without boxing in the title below. */
+.root::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--po-ink-2) 0, var(--po-line) 30%, transparent 85%);
+  opacity: 0.6;
 }
 
 .brand {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.tagline {
-  padding-left: 33px; /* aligns with the product name, past the logo mark */
-  font-size: 13px;
-  color: var(--po-muted);
-}
-
-.logo {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  min-width: 0;
+  font: 500 11px var(--po-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--po-ink-2);
 }
 
 /* #1 and #2 meet in the shared color: the app's color legend as a logo. */
 .logoMark {
+  flex: none;
   display: grid;
-  grid-template-columns: repeat(2, 10px);
+  grid-template-columns: repeat(2, 9px);
   gap: 3px;
 }
 
 .logoMark span {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   border: 1px solid var(--po-ink);
 }
@@ -71,8 +73,8 @@
 
 @media (max-width: 767px) {
   .root {
-    min-height: 56px;
-    padding: var(--po-3) var(--po-4);
+    min-height: 44px;
+    padding: var(--po-2) var(--po-4);
   }
 
   .source {

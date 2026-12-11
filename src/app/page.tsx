@@ -3,6 +3,8 @@ import { Suspense } from 'react';
 import { CharacterColumn, CharacterSectionSkeleton } from '@/features/characters';
 import { EpisodesColumn, EpisodesSectionSkeleton } from '@/features/episodes';
 import { FavoritesPanel } from '@/features/favorites';
+import { PageIntro } from '@/shared/components';
+import { PRODUCT_NAME, PRODUCT_TAGLINE } from '@/shared/constants/brand';
 import {
   defaultSelectionHref,
   parseSelection,
@@ -24,10 +26,8 @@ export default async function Home({ searchParams }: HomeProps) {
 
   return (
     <div className={styles.page}>
-      {/* The app header carries the brand and hint; the page heading stays for assistive tech. */}
-      <h1 className="visually-hidden">Compare episodes</h1>
-
       <div className={styles.toolbar}>
+        <PageIntro title={PRODUCT_NAME} description={PRODUCT_TAGLINE} />
         {/* Reads the URL (useSearchParams) and localStorage: client-only, behind a boundary. */}
         <Suspense fallback={null}>
           <FavoritesPanel />

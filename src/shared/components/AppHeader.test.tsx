@@ -3,22 +3,16 @@ import { describe, expect, it } from 'vitest';
 import { AppHeader } from './AppHeader';
 
 describe('AppHeader', () => {
-  it('shows the product name in the banner', () => {
-    render(<AppHeader productName="Multiverse Match" />);
+  it('shows the label and the data source in the banner', () => {
+    render(<AppHeader label="Rick & Morty · Episode comparator" />);
 
-    expect(screen.getByRole('banner')).toHaveTextContent('Multiverse Match');
-  });
-
-  it('shows the tagline under the brand', () => {
-    render(<AppHeader productName="Multiverse Match" tagline="Pick one character per column." />);
-
-    expect(screen.getByRole('banner')).toHaveTextContent('Pick one character per column.');
+    const banner = screen.getByRole('banner');
+    expect(banner).toHaveTextContent('Rick & Morty · Episode comparator');
+    expect(banner).toHaveTextContent('Data · rickandmortyapi.com');
   });
 
   it('renders global actions in its slot', () => {
-    render(
-      <AppHeader productName="Multiverse Match" actions={<button type="button">Menu</button>} />,
-    );
+    render(<AppHeader label="Label" actions={<button type="button">Menu</button>} />);
 
     expect(screen.getByRole('button', { name: 'Menu' })).toBeInTheDocument();
   });

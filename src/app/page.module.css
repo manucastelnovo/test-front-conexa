@@ -5,8 +5,12 @@
 }
 
 .toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--po-4) var(--po-6);
   min-width: 0;
-  padding-bottom: var(--po-4);
+  padding: var(--po-2) 0 var(--po-5);
   border-bottom: 1px solid var(--po-line);
 }
 
@@ -24,6 +28,10 @@
 }
 
 @media (max-width: 767px) {
+  .toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .page {
     gap: var(--po-6);
     padding: var(--po-5) var(--po-4) var(--po-8);
