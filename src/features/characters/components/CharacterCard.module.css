@@ -39,7 +39,7 @@
 
 .image {
   flex: none;
-  width: 96px;
+  width: 88px;
   height: auto;
   min-height: 96px;
   object-fit: cover;
@@ -52,7 +52,7 @@
   align-content: center;
   gap: var(--po-1);
   min-width: 0;
-  padding: var(--po-3) 44px var(--po-3) 14px;
+  padding: var(--po-3) var(--po-3) var(--po-3) 14px;
 }
 
 /* Looks like the card title; ::after stretches the click target over the whole card. */
@@ -66,7 +66,9 @@
   line-height: 1.25;
   letter-spacing: -0.01em;
   text-align: left;
-  overflow-wrap: anywhere;
+  /* Break only words that cannot fit on their own line, never mid-word by default. */
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .select::after {
@@ -104,15 +106,16 @@
 
 .tag {
   font: 500 10px var(--po-mono);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--po-ink-2);
 }
 
-/* Sits above the stretched overlay so it stays independently clickable. */
+/* Sits on the image corner, above the stretched overlay, so it stays independently clickable
+   and leaves the full text column to the name. */
 .action {
   position: absolute;
   z-index: 1;
-  top: var(--po-2);
-  right: var(--po-2);
+  top: 6px;
+  left: 6px;
 }
