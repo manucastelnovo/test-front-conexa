@@ -1,23 +1,10 @@
 .root {
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--po-4);
   min-height: 48px;
   padding: var(--po-2) var(--po-6);
-}
-
-/* Divider that fades out to the right, so it frames the brand without boxing in the title below. */
-.root::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 1px;
-  background: linear-gradient(90deg, var(--po-ink-2) 0, var(--po-line) 30%, transparent 85%);
-  opacity: 0.6;
 }
 
 .brand {

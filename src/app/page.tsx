@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { CharacterColumn, CharacterSectionSkeleton } from '@/features/characters';
 import { EpisodesColumn, EpisodesSectionSkeleton } from '@/features/episodes';
 import { FavoritesPanel } from '@/features/favorites';
-import { PageIntro } from '@/shared/components';
+import { FlightDivider, PageIntro } from '@/shared/components';
 import { PRODUCT_NAME, PRODUCT_TAGLINE } from '@/shared/constants/brand';
 import {
   defaultSelectionHref,
@@ -32,6 +32,7 @@ export default async function Home({ searchParams }: HomeProps) {
         <Suspense fallback={null}>
           <FavoritesPanel />
         </Suspense>
+        <FlightDivider />
       </div>
 
       <div className={styles.characters}>

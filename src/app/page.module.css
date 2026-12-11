@@ -10,8 +10,8 @@
   align-items: end;
   gap: var(--po-4) var(--po-6);
   min-width: 0;
+  position: relative;
   padding: var(--po-2) 0 var(--po-5);
-  border-bottom: 1px solid var(--po-line);
 }
 
 .characters {
