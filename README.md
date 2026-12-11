@@ -1,10 +1,12 @@
 # Multiverse Match — Rick & Morty episode comparator
 
-<!-- CI_BADGE -->
+[![CI](https://github.com/manucastelnovo/test-front-conexa/actions/workflows/test.yml/badge.svg)](https://github.com/manucastelnovo/test-front-conexa/actions/workflows/test.yml)
 
 Pick one character in each column and see which episodes only the first appears in, which ones they share, and which ones only the second appears in. Built with Next.js 16 (App Router) on the [Rick & Morty REST API](https://rickandmortyapi.com/).
 
-**Live demo:** <!-- DEPLOY_URL -->
+**Live demo:** https://test-front-conexa.vercel.app
+
+<!-- Screenshot: docs/screenshot.png, captured from the deployed app (not committed yet). -->
 
 ## Features
 
@@ -13,8 +15,20 @@ Pick one character in each column and see which episodes only the first appears 
 - **Validation:** the episode sections stay hidden until both characters are selected, and the message says which one is missing. The same character cannot be picked on both sides.
 - **Shareable state:** selection and pages live in the URL (`/?c1=1&c2=3&p1=1&p2=1`), so links reproduce the result and the Back button works.
 - **Favorites** saved in the browser, with "Use as #1 / #2" shortcuts.
+- **Matchup stats and link previews:** shared %, seasons in common and first episode together; a "Copy link" button, and every shared link gets its own Open Graph image.
 - Loading skeletons per section, error states with Retry, empty states, and a recoverable out-of-range page.
 - Responsive (full-width layout, columns stack on mobile, favorites scroll horizontally) and accessible (checked with axe).
+
+## Beyond the brief
+
+- **Matchup header with stats:** who is compared (#1 vs #2, in their role colors) plus the shared percentage, the seasons they share and the first episode they meet in, computed by a pure, fully tested function (`matchupStats`).
+- **Favorites deck:** a stacked card that opens into a list with `#1` / `#2` shortcuts, persisted per browser.
+- **Copy link + Open Graph preview:** the URL is the whole state, so "Copy link" shares the exact comparison, and `/og?c1&c2` renders a 1200×630 preview with both avatars and the three counts (a generic branded card for anything else, never an error).
+- **Optimistic selection:** a clicked card is selected instantly (`useOptimistic`) while the server renders the new comparison.
+- **A sensible start:** a bare `/` opens with Rick Sanchez as Character #1; clearing him never brings him back.
+- **Zero layout shift:** every state (waiting, loading, error, loaded) keeps the same footprint; CLS is 0 in Lighthouse.
+- **Jump to episodes on phones:** a floating button takes stacked layouts straight to the lists.
+- **Vercel Speed Insights** for real-user Web Vitals, and **CI** (lint, typecheck, unit with coverage thresholds, E2E) on every push.
 
 ## Getting started
 
@@ -29,9 +43,10 @@ npm run dev          # http://localhost:3000
 |---|---|
 | `npm run dev` | Development server |
 | `npm run build && npm run start` | Production build and server |
-| `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
+| `npm run lint` / `npm run typecheck` | ESLint / TypeScript (`tsc --noEmit`) |
+| `npm test` | Vitest in watch mode |
 | `npm run test:run` | Unit and component tests (Vitest + React Testing Library) |
-| `npm run test:coverage` | Same, with coverage |
+| `npm run test:coverage` | Same, with coverage and thresholds (90% global, 100% for domain rules and API adapters) |
 | `npm run test:e2e` | Playwright E2E on desktop and mobile, against a production build (run `npx playwright install chromium` once) |
 | `npm run test:all` | Unit + E2E |
 
@@ -47,10 +62,11 @@ No variables are required. Optional:
 
 ```
 src/
-  app/            page.tsx reads the URL and composes the features (no logic)
+  proxy.ts        redirects a bare `/` to the default selection (`/?c1=1`)
+  app/            page.tsx reads the URL and composes the features (no logic); og/route.tsx renders link previews
   features/
     characters/   cards, list, pagination, server loader
-    episodes/     splitEpisodes (pure rule), loader, the three sections
+    episodes/     splitEpisodes + matchupStats (pure rules), loaders, the three sections
     selection/    URL state: parseSelection + useSelectedCharacters
     favorites/    Zustand store (persisted), panel, favorite button
   services/       REST repository + adapters (the only code that knows the API)
@@ -70,6 +86,12 @@ src/
 | **Zustand only for favorites** | Favorites are a per-browser preference that survives reloads and is not part of the URL. The store keeps IDs only; details come from the repository. |
 | **Dependency injection by parameter** | Loaders receive the repository as an argument, so tests use an in-memory fake instead of mocking `fetch`. |
 | **Container / presentational split** | Presentational components take props only, so they are tested without mocks. |
+| **Default selection in `src/proxy.ts`** | A bare `/` is redirected to `/?c1=1` before anything renders, so the page renders once, already with Rick selected. Any param (even an empty `?c1=`) passes through, so deselecting never re-applies the default. |
+| **Retry once on 429 / 5xx** | Rate limiting and server errors are usually transient, so the repository retries them once with a short backoff; 404 and other client errors are answered at once (an unknown character offers "Clear selection" instead of a useless Retry). |
+| **API base URL from an env var** | `RICK_AND_MORTY_API_URL` points server requests to a mirror or a mock without touching code; the public URL is the default. |
+| **Swap button removed on purpose** | A "swap #1 and #2" control between the columns was removed on purpose: each side is changed by picking a card in its own column, one predictable way to edit the selection. |
+| **Decorative preview while waiting** | Before both characters are picked, the three columns show a grey skeleton with a "Waiting for…" note, hidden from assistive tech: it reserves the space (no layout shift) and the status text above already says what is missing. |
+| **Metadata and OG image read only the characters** | `generateMetadata` and `/og` reuse the page's cached character request and count from episode ids, so link previews never fetch episodes. |
 | **Testing pyramid** | Unit tests for the rule, adapters, repository and loaders; component tests from the user's point of view; Playwright for the assembled page (async Server Components can't be rendered by RTL). |
 
 The detailed reasoning lives in the guides this project was built from:
