@@ -58,7 +58,12 @@ export function useSelectedCharacters(): SelectedCharacters {
   );
 
   const clear = useCallback(
-    (slot: Slot) => navigate((params) => params.delete(`c${slot}`)),
+    (slot: Slot) =>
+      navigate((params) => {
+        params.delete(`c${slot}`);
+        // A bare `/` would select the default character again: keep an empty key instead.
+        if (params.size === 0) params.set(`c${slot}`, '');
+      }),
     [navigate],
   );
 

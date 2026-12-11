@@ -10,8 +10,28 @@ import {
 } from './helpers';
 
 test.describe('Character selection', () => {
-  test('marks the selected cards as pressed and blocks them on the other side', async ({ page }) => {
+  test('starts with Rick Sanchez selected as Character #1', async ({ page }) => {
     await page.goto('/');
+
+    await expect(page).toHaveURL(/[?&]c1=1(&|$)/);
+    await expect(characterCard(page, 1, RICK)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText('Select a character in Character #2', { exact: true })).toBeVisible();
+  });
+
+  test('deselecting the default character leaves nothing selected', async ({ page }) => {
+    await page.goto('/');
+    await expect(characterCard(page, 1, RICK)).toHaveAttribute('aria-pressed', 'true');
+
+    await characterCard(page, 1, RICK).click();
+
+    await expect(page).not.toHaveURL(/c1=1/);
+    await expect(characterCard(page, 1, RICK)).toHaveAttribute('aria-pressed', 'false');
+    await page.reload();
+    await expect(characterCard(page, 1, RICK)).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('marks the selected cards as pressed and blocks them on the other side', async ({ page }) => {
+    await page.goto('/?c1=');
 
     await selectCharacter(page, 1, RICK, 1);
 
@@ -53,7 +73,6 @@ test.describe('Character selection', () => {
 
   test('restores the previous selection with the browser Back button', async ({ page }) => {
     await page.goto('/');
-    await selectCharacter(page, 1, RICK, 1);
     await selectCharacter(page, 2, SUMMER, 3);
     await expectRickAndSummerEpisodes(page);
 
@@ -71,7 +90,6 @@ test.describe('Character selection', () => {
     const swap = page.getByRole('button', { name: 'Swap Character #1 and Character #2' });
     await expect(swap).toBeDisabled();
 
-    await selectCharacter(page, 1, RICK, 1);
     await selectCharacter(page, 2, SUMMER, 3);
     await expect(swap).toBeEnabled();
     await swap.click();

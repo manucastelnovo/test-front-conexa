@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { SUMMER, characterCard, characterSection, selectCharacter, RICK } from './helpers';
+import { SUMMER, characterCard, characterSection, RICK } from './helpers';
 
 /** Favorites rail between the page header and the character columns (all viewports). */
 async function openFavorites(page: Page) {
@@ -37,7 +37,7 @@ test.describe('Favorites', () => {
 
   test('persists a favorite across reloads and uses it as Character #2', async ({ page }) => {
     await page.goto('/');
-    await selectCharacter(page, 1, RICK, 1);
+    await expect(characterCard(page, 1, RICK)).toHaveAttribute('aria-pressed', 'true');
 
     const star = characterSection(page, 1).getByRole('button', {
       name: `Add ${SUMMER} to favorites`,

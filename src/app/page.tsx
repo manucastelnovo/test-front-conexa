@@ -1,8 +1,14 @@
+import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { CharacterColumn, CharacterSectionSkeleton } from '@/features/characters';
 import { EpisodesColumn, EpisodesSectionSkeleton } from '@/features/episodes';
 import { FavoritesPanel } from '@/features/favorites';
-import { parseSelection, SwapSelectionButton, type SearchParamsRecord } from '@/features/selection';
+import {
+  defaultSelectionHref,
+  parseSelection,
+  SwapSelectionButton,
+  type SearchParamsRecord,
+} from '@/features/selection';
 import styles from './page.module.css';
 
 interface HomeProps {
@@ -11,7 +17,11 @@ interface HomeProps {
 
 /** SSR: the URL (`c1`, `c2`, `p1`, `p2`) decides what every section renders. */
 export default async function Home({ searchParams }: HomeProps) {
-  const selection = parseSelection(await searchParams);
+  const params = await searchParams;
+  // A bare entry starts with Rick Sanchez as Character #1, written to the URL so it stays the single source of truth.
+  const entry = defaultSelectionHref(params);
+  if (entry) redirect(entry);
+  const selection = parseSelection(params);
 
   return (
     <div className={styles.page}>

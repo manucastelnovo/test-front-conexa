@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { RICK, SUMMER, characterSection, expectRickAndSummerEpisodes, selectCharacter } from './helpers';
+import { SUMMER, characterSection, expectRickAndSummerEpisodes, selectCharacter } from './helpers';
 
 test.describe('Mobile layout', () => {
   test.skip(({ isMobile }) => !isMobile, 'Mobile-only layout checks');
@@ -16,7 +16,7 @@ test.describe('Mobile layout', () => {
     const secondBox = await second.boundingBox();
     expect(firstBox && secondBox && secondBox.y >= firstBox.y + firstBox.height).toBe(true);
 
-    await selectCharacter(page, 1, RICK, 1);
+    await expect(page).toHaveURL(/[?&]c1=1(&|$)/);
     await selectCharacter(page, 2, SUMMER, 3);
 
     await expectRickAndSummerEpisodes(page);
