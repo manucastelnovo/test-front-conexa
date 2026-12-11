@@ -31,6 +31,11 @@
   .characters {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  /* Clearance for the floating jump button (48px + its offset), so it never covers the last rows. */
+  .page {
+    padding-bottom: calc(48px + 2 * var(--po-4) + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 @media (max-width: 767px) {
@@ -40,6 +45,7 @@
 
   .page {
     gap: var(--po-6);
-    padding: var(--po-5) var(--po-4) var(--po-8);
+    padding-top: var(--po-5);
+    padding-inline: var(--po-4);
   }
 }

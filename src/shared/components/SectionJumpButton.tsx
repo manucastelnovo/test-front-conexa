@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowDown, ArrowUp } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { JumpSection } from '@/shared/constants/sections';
 import styles from './SectionJumpButton.module.css';
@@ -65,7 +65,6 @@ export function SectionJumpButton({ sections }: SectionJumpButtonProps) {
   const next = sections[nextIndex];
   if (!next) return null;
   const direction = nextIndex > current ? 'down' : 'up';
-  const Arrow = direction === 'down' ? ArrowDown : ArrowUp;
 
   const jump = () => {
     const target = document.getElementById(next.id);
@@ -82,15 +81,21 @@ export function SectionJumpButton({ sections }: SectionJumpButtonProps) {
       className={styles.root}
       data-visible={isClient}
       data-direction={direction}
-      aria-label={next.ariaLabel}
+      data-accent={next.accent}
       // Mounted from the server render (nothing shifts) but inert until hydration.
       aria-hidden={!isClient}
       tabIndex={isClient ? 0 : -1}
       onClick={jump}
     >
-      {next.label}
+      {/* One arrow, rotated by CSS when the next stop is back up: it turns instead of swapping. */}
       <span className={styles.icon} aria-hidden="true">
-        <Arrow size={16} strokeWidth={1.5} />
+        <ArrowDown size={16} strokeWidth={2} />
+      </span>
+      <span className={styles.text}>
+        {/* The visible text is the accessible name ("Go to Character #2"): what a voice-control
+            user reads aloud is what activates it (WCAG 2.5.3). The space joins the two lines. */}
+        <span className={styles.kicker}>Go to</span>{' '}
+        <span className={styles.label}>{next.label}</span>
       </span>
     </button>
   );

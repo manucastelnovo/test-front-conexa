@@ -43,20 +43,20 @@ test.describe('Section jump button', () => {
     // At the top the user is on (or above) Character #1: the next stop is Character #2.
     const toSecond = page.getByRole('button', { name: 'Go to Character #2' });
     await expect(toSecond).toBeVisible();
-    await expect(toSecond).toHaveText('Character #2');
+    await expect(toSecond).toContainText('Character #2');
     await toSecond.click();
     await expect(heading('Character #2')).toBeInViewport();
     await expect(heading('Character #2')).toBeFocused();
 
-    const toEpisodes = page.getByRole('button', { name: 'Go to episodes' });
-    await expect(toEpisodes).toHaveText('Episodes');
+    const toEpisodes = page.getByRole('button', { name: 'Go to Episodes' });
+    await expect(toEpisodes).toContainText('Episodes');
     await toEpisodes.click();
     await expect(heading('Episodes')).toBeInViewport();
     await expect(heading('Episodes')).toBeFocused();
 
     // From the last section it leads back up.
     const toFirst = page.getByRole('button', { name: 'Go to Character #1' });
-    await expect(toFirst).toHaveText('Character #1');
+    await expect(toFirst).toContainText('Character #1');
     await toFirst.click();
     await expect(heading('Character #1')).toBeInViewport();
     await expect(heading('Character #1')).toBeFocused();

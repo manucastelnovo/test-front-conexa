@@ -99,18 +99,20 @@ describe('SectionJumpButton', () => {
   });
 
   it.each([
-    { current: 'first', name: 'Go to Character #2', label: 'Character #2', direction: 'down', heading: 'Character #2', target: 'second' },
-    { current: 'second', name: 'Go to episodes', label: 'Episodes', direction: 'down', heading: 'Episodes', target: 'episodes' },
-    { current: 'episodes', name: 'Go to Character #1', label: 'Character #1', direction: 'up', heading: 'Character #1', target: 'first' },
+    { current: 'first', name: 'Go to Character #2', label: 'Character #2', direction: 'down', accent: 'second', heading: 'Character #2', target: 'second' },
+    { current: 'second', name: 'Go to Episodes', label: 'Episodes', direction: 'down', accent: 'shared', heading: 'Episodes', target: 'episodes' },
+    { current: 'episodes', name: 'Go to Character #1', label: 'Character #1', direction: 'up', accent: 'first', heading: 'Character #1', target: 'first' },
   ] as const)(
     'while viewing $current, takes the user to $target',
-    async ({ current, name, label, direction, heading, target }) => {
+    async ({ current, name, label, direction, accent, heading, target }) => {
       renderPage();
       lookAt(current);
 
       const button = screen.getByRole('button', { name });
       expect(button).toHaveTextContent(label);
       expect(button).toHaveAttribute('data-direction', direction);
+      // The disc takes the destination's role color.
+      expect(button).toHaveAttribute('data-accent', accent);
 
       await userEvent.click(button);
 
@@ -127,7 +129,7 @@ describe('SectionJumpButton', () => {
 
     lookAtGap();
 
-    expect(jumpButton()).toHaveAccessibleName('Go to episodes');
+    expect(jumpButton()).toHaveAccessibleName('Go to Episodes');
   });
 
   it('jumps without animation when the user prefers reduced motion', async () => {
