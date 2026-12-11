@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { FavoriteButton, useFavoritesHydrated, useFavoritesStore } from '@/features/favorites';
 import { useSelectedCharacters, type Slot } from '@/features/selection';
 import { EmptyState, ErrorState } from '@/shared/components';
 import type { Character } from '@/shared/types';
@@ -20,6 +21,9 @@ interface CharacterSectionProps {
 export function CharacterSection({ slot, result }: CharacterSectionProps) {
   const router = useRouter();
   const { selection, isPending, select, clear, setPage } = useSelectedCharacters();
+  const favoritesHydrated = useFavoritesHydrated();
+  const favoriteIds = useFavoritesStore((state) => state.characterIds);
+  const toggleFavorite = useFavoritesStore((state) => state.toggle);
 
   const otherSlot: Slot = slot === 1 ? 2 : 1;
   const selectedId = slot === 1 ? selection.c1 : selection.c2;
@@ -58,6 +62,14 @@ export function CharacterSection({ slot, result }: CharacterSectionProps) {
                     character.id === otherId ? `Already selected as Character #${otherSlot}` : undefined
                   }
                   onSelect={handleSelect}
+                  action={
+                    <FavoriteButton
+                      characterName={character.name}
+                      isFavorite={favoritesHydrated && favoriteIds.includes(character.id)}
+                      onToggle={() => toggleFavorite(character.id)}
+                      disabled={!favoritesHydrated}
+                    />
+                  }
                 />
               )}
             />

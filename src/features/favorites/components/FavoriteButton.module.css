@@ -1,0 +1,31 @@
+.root {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: var(--po-stroke);
+  background: var(--po-surface-2);
+  color: var(--po-ink);
+  transition: transform 0.15s ease;
+}
+
+.root:hover:not(:disabled) {
+  transform: scale(1.08);
+}
+
+.root[aria-pressed='true'] {
+  background: var(--po-ink);
+  color: var(--po-lime);
+}
+
+.root[data-tone='dark'] {
+  border-color: #edebe4;
+  background: transparent;
+  color: var(--po-lime);
+}
+
+.root:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}

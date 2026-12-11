@@ -14,18 +14,6 @@
   min-width: 0;
 }
 
-.favorites {
-  display: grid;
-  gap: var(--po-3);
-}
-
-.sectionLabel {
-  font: 500 11px var(--po-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #8a877f;
-}
-
 @media (max-width: 767px) {
   .frame {
     position: relative;

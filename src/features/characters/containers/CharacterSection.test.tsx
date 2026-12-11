@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/navigation', () => import('@/test/mockNavigation'));
 import { push, refresh, resetNavigationMock, setSearchParams } from '@/test/mockNavigation';
+import { useFavoritesStore } from '@/features/favorites';
 import { morty, rick } from '@/test/fixtures/characters';
 import type { CharacterPageResult } from '../loaders/loadCharacterPage';
 import { CharacterSection } from './CharacterSection';
@@ -13,7 +14,10 @@ const readyPage: CharacterPageResult = {
   data: { items: [rick, morty], page: 1, totalPages: 3 },
 };
 
-beforeEach(() => resetNavigationMock());
+beforeEach(() => {
+  resetNavigationMock();
+  useFavoritesStore.setState({ characterIds: [] });
+});
 
 describe('CharacterSection', () => {
   it.each([1, 2] as const)('renders the title "Character #%i"', (slot) => {
@@ -96,5 +100,18 @@ describe('CharacterSection', () => {
 
     expect(screen.getByText('No characters on this page.')).toBeInTheDocument();
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
+  });
+
+  it('toggles a character as favorite from its card without selecting it', async () => {
+    render(<CharacterSection slot={1} result={readyPage} />);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add Rick Sanchez to favorites' }));
+
+    expect(useFavoritesStore.getState().characterIds).toEqual([1]);
+    expect(screen.getByRole('button', { name: 'Remove Rick Sanchez from favorites' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(push).not.toHaveBeenCalled();
   });
 });

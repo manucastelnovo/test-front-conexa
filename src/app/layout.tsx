@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { Inter_Tight, JetBrains_Mono } from 'next/font/google';
+import { FavoritesPanel } from '@/features/favorites';
 import { AppSidebar } from '@/shared/components';
 import './globals.css';
 import styles from './layout.module.css';
@@ -31,11 +32,10 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       <body>
         <div className={styles.frame}>
           <AppSidebar productName={PRODUCT_NAME}>
-            <section className={styles.favorites} aria-labelledby="favorites-title">
-              <h2 id="favorites-title" className={styles.sectionLabel}>
-                Favorites
-              </h2>
-            </section>
+            {/* Reads the URL (useSearchParams) and localStorage: client-only, behind a boundary. */}
+            <Suspense fallback={null}>
+              <FavoritesPanel />
+            </Suspense>
           </AppSidebar>
           <main className={styles.main}>{children}</main>
         </div>
