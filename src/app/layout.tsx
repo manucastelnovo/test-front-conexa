@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Inter_Tight, JetBrains_Mono } from 'next/font/google';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import { AppBackdrop, AppHeader } from '@/shared/components';
 import './globals.css';
 import styles from './layout.module.css';
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           <main className={styles.main}>{children}</main>
           </div>
         </div>
+        <SpeedInsights />
       </body>
     </html>
   );

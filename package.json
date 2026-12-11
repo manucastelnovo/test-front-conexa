@@ -15,6 +15,7 @@
     "test:all": "vitest run && playwright test"
   },
   "dependencies": {
+    "@vercel/speed-insights": "^2.1.1",
     "lucide-react": "^1.89.0",
     "next": "16.5.1",
     "react": "19.3.1",
