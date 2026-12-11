@@ -1,9 +1,11 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { CharacterColumn, CharacterSectionSkeleton } from '@/features/characters';
 import {
   EPISODES_ANCHOR_ID,
   EpisodesColumn,
   EpisodesSectionSkeleton,
+  getMatchupMetadata,
   JumpToEpisodesButton,
 } from '@/features/episodes';
 import { FavoritesPanel } from '@/features/favorites';
@@ -14,6 +16,15 @@ import styles from './page.module.css';
 
 interface HomeProps {
   searchParams: Promise<SearchParamsRecord>;
+}
+
+/**
+ * A shared link names the pair and gets its own preview image. Only the two characters are
+ * read (the same cached request the episodes section makes); without a pair, layout defaults.
+ */
+export async function generateMetadata({ searchParams }: HomeProps): Promise<Metadata> {
+  const { c1, c2 } = parseSelection(await searchParams);
+  return getMatchupMetadata(c1, c2);
 }
 
 /**
