@@ -57,9 +57,9 @@ export function CopyLinkButton({ resetAfterMs = 2000 }: CopyLinkButtonProps) {
         <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
         {LABEL[state]}
       </button>
-      <span className="visually-hidden" role="status" aria-live="polite">
+      <output className="visually-hidden" aria-live="polite">
         {ANNOUNCEMENT[state]}
-      </span>
+      </output>
     </>
   );
 }
