@@ -12,6 +12,12 @@ type Slot = 1 | 2;
 /** The deck never shows more than this many layers, however many favorites there are. */
 export const MAX_STACK_LAYERS = 3;
 
+/**
+ * Back layers alternate these tones by the order favorites were added (oldest first), so the
+ * color travels with its card: each new favorite pushes the previous tones one layer back.
+ */
+const LAYER_TONES = ['mint', 'lilac'] as const;
+
 interface FavoritesStackProps {
   /** Newest first: the first one is the card on top of the deck. */
   characters: Character[];
@@ -76,6 +82,7 @@ export function FavoritesStack({ characters, selectedIds, onUse, onRemove }: Fav
                 key={character.id}
                 className={styles.layer}
                 data-depth={depth}
+                data-tone={LAYER_TONES[(characters.length - 1 - depth) % LAYER_TONES.length]}
                 aria-hidden="true"
               />
             );
