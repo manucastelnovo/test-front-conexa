@@ -1,0 +1,21 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--po-3);
+  max-height: min(640px, 68vh);
+  overflow-y: auto;
+  padding: var(--po-1) var(--po-2) var(--po-1) var(--po-1);
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.item {
+  min-width: 0;
+}
+
+@media (max-width: 560px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    max-height: 520px;
+  }
+}

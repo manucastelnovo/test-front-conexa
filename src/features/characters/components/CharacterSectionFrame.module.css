@@ -1,0 +1,49 @@
+.root {
+  display: grid;
+  align-content: start;
+  gap: var(--po-4);
+  min-width: 0;
+  padding: var(--po-5);
+  border: 1px solid var(--po-line);
+  border-radius: var(--po-r-lg);
+  background:
+    radial-gradient(var(--po-dot) 1px, transparent 1px) 0 0 / 16px 16px,
+    var(--po-surface);
+}
+
+.header {
+  display: grid;
+  gap: var(--po-1);
+}
+
+.meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--po-2);
+  font: 500 11px var(--po-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--po-muted);
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  border: var(--po-stroke);
+}
+
+.root[data-accent='lime'] .dot {
+  background: var(--po-lime);
+}
+
+.root[data-accent='coral'] .dot {
+  background: var(--po-coral);
+}
+
+.title {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}

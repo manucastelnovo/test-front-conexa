@@ -1,0 +1,100 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('next/navigation', () => import('@/test/mockNavigation'));
+import { push, refresh, resetNavigationMock, setSearchParams } from '@/test/mockNavigation';
+import { morty, rick } from '@/test/fixtures/characters';
+import type { CharacterPageResult } from '../loaders/loadCharacterPage';
+import { CharacterSection } from './CharacterSection';
+
+const readyPage: CharacterPageResult = {
+  status: 'ready',
+  data: { items: [rick, morty], page: 1, totalPages: 3 },
+};
+
+beforeEach(() => resetNavigationMock());
+
+describe('CharacterSection', () => {
+  it.each([1, 2] as const)('renders the title "Character #%i"', (slot) => {
+    render(<CharacterSection slot={slot} result={readyPage} />);
+
+    expect(screen.getByRole('region', { name: `Character #${slot}` })).toBeInTheDocument();
+  });
+
+  it('renders one card per character of the current page', () => {
+    render(<CharacterSection slot={1} result={readyPage} />);
+
+    const list = screen.getByRole('list', { name: 'Character #1 options' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+    expect(within(list).getByRole('button', { name: 'Rick Sanchez' })).toBeInTheDocument();
+    expect(within(list).getByRole('button', { name: 'Morty Smith' })).toBeInTheDocument();
+  });
+
+  it('selecting a card pushes c1 and keeps the other params', async () => {
+    setSearchParams('c2=3&p1=1&p2=2');
+    render(<CharacterSection slot={1} result={readyPage} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Morty Smith' }));
+
+    expect(push).toHaveBeenCalledWith('/?c2=3&p1=1&p2=2&c1=2', { scroll: false });
+  });
+
+  it('marks the character selected in the URL and unselects it on a second click', async () => {
+    setSearchParams('c1=1&c2=3');
+    render(<CharacterSection slot={1} result={readyPage} />);
+
+    const card = screen.getByRole('button', { name: 'Rick Sanchez' });
+    expect(card).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(card);
+
+    expect(push).toHaveBeenCalledWith('/?c2=3', { scroll: false });
+  });
+
+  it('disables the card selected on the other side and says why', () => {
+    setSearchParams('c1=1');
+    render(<CharacterSection slot={2} result={readyPage} />);
+
+    expect(screen.getByRole('button', { name: 'Rick Sanchez' })).toBeDisabled();
+    expect(screen.getByText('Already selected as Character #1')).toBeInTheDocument();
+  });
+
+  it('going to the next page pushes p1=2 without losing the selection', async () => {
+    setSearchParams('c1=1&c2=3&p2=2');
+    render(<CharacterSection slot={1} result={readyPage} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+
+    expect(push).toHaveBeenCalledWith('/?c1=1&c2=3&p2=2&p1=2', { scroll: false });
+  });
+
+  it('paginates independently: Character #2 only writes p2', async () => {
+    setSearchParams('p1=3');
+    render(<CharacterSection slot={2} result={readyPage} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+
+    expect(push).toHaveBeenCalledWith('/?p1=3&p2=2', { scroll: false });
+  });
+
+  it('shows the error and a Retry button that refreshes the route', async () => {
+    render(
+      <CharacterSection slot={1} result={{ status: 'error', message: 'Could not load the characters.' }} />,
+    );
+
+    const region = screen.getByRole('region', { name: 'Character #1' });
+    expect(within(region).getByRole('alert')).toHaveTextContent('Could not load the characters.');
+    await userEvent.click(within(region).getByRole('button', { name: 'Retry' }));
+
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the empty state for an empty page', () => {
+    render(
+      <CharacterSection slot={1} result={{ status: 'ready', data: { items: [], page: 1, totalPages: 1 } }} />,
+    );
+
+    expect(screen.getByText('No characters on this page.')).toBeInTheDocument();
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+  });
+});

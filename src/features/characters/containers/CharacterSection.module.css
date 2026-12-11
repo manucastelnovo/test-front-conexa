@@ -1,0 +1,11 @@
+.body {
+  display: grid;
+  gap: var(--po-4);
+  min-width: 0;
+  transition: opacity 0.2s ease;
+}
+
+.body[data-pending='true'] {
+  opacity: 0.55;
+  pointer-events: none;
+}
