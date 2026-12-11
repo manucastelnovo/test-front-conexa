@@ -9,6 +9,12 @@ describe('AppHeader', () => {
     expect(screen.getByRole('banner')).toHaveTextContent('Multiverse Match');
   });
 
+  it('shows the tagline under the brand', () => {
+    render(<AppHeader productName="Multiverse Match" tagline="Pick one character per column." />);
+
+    expect(screen.getByRole('banner')).toHaveTextContent('Pick one character per column.');
+  });
+
   it('renders global actions in its slot', () => {
     render(
       <AppHeader productName="Multiverse Match" actions={<button type="button">Menu</button>} />,

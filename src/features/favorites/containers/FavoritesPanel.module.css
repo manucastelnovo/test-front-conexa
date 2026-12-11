@@ -1,7 +1,6 @@
 .root {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   gap: var(--po-3);
   min-width: 0;
 }
@@ -46,12 +45,6 @@
 
 .emptyHint {
   color: var(--po-muted);
-}
-
-@media (max-width: 1023px) {
-  .root {
-    justify-content: flex-start;
-  }
 }
 
 @media (max-width: 767px) {

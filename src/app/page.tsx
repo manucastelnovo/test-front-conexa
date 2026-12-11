@@ -15,14 +15,10 @@ export default async function Home({ searchParams }: HomeProps) {
 
   return (
     <div className={styles.page}>
-      {/* Compact toolbar: context and shortcuts, kept low so the character cards lead. */}
+      {/* The app header carries the brand and hint; the page heading stays for assistive tech. */}
+      <h1 className="visually-hidden">Compare episodes</h1>
+
       <div className={styles.toolbar}>
-        <div className={styles.intro}>
-          <h1 className={styles.title}>Compare episodes</h1>
-          <p className={styles.description}>
-            Pick one character per column to see who appears where.
-          </p>
-        </div>
         {/* Reads the URL (useSearchParams) and localStorage: client-only, behind a boundary. */}
         <Suspense fallback={null}>
           <FavoritesPanel />

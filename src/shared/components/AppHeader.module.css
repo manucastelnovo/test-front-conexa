@@ -8,6 +8,18 @@
   border-bottom: 1px solid var(--po-line);
 }
 
+.brand {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tagline {
+  padding-left: 33px; /* aligns with the product name, past the logo mark */
+  font-size: 13px;
+  color: var(--po-muted);
+}
+
 .logo {
   display: inline-flex;
   align-items: center;

@@ -3,23 +3,28 @@ import styles from './AppHeader.module.css';
 
 interface AppHeaderProps {
   productName: string;
+  /** One-line hint under the brand. */
+  tagline?: string;
   /** Right-hand slot for global actions (e.g. the navigation menu button). */
   actions?: ReactNode;
 }
 
 /** Slim top bar: brand on the left, data source and global actions on the right. */
-export function AppHeader({ productName, actions }: AppHeaderProps) {
+export function AppHeader({ productName, tagline, actions }: AppHeaderProps) {
   return (
     <header className={styles.root}>
-      <p className={styles.logo}>
-        <span className={styles.logoMark} aria-hidden="true">
-          <span data-tone="lime" />
-          <span data-tone="lilac" />
-          <span data-tone="lilac" />
-          <span data-tone="coral" />
-        </span>
-        {productName}
-      </p>
+      <div className={styles.brand}>
+        <p className={styles.logo}>
+          <span className={styles.logoMark} aria-hidden="true">
+            <span data-tone="lime" />
+            <span data-tone="lilac" />
+            <span data-tone="lilac" />
+            <span data-tone="coral" />
+          </span>
+          {productName}
+        </p>
+        {tagline ? <p className={styles.tagline}>{tagline}</p> : null}
+      </div>
       <div className={styles.end}>
         <p className={styles.source}>Data · rickandmortyapi.com</p>
         {actions}

@@ -30,7 +30,10 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
     <html lang="en" className={`${interTight.variable} ${jetBrainsMono.variable}`}>
       <body>
         <div className={styles.frame}>
-          <AppHeader productName={PRODUCT_NAME} />
+          <AppHeader
+            productName={PRODUCT_NAME}
+            tagline="Pick one character per column to see who appears where."
+          />
           <main className={styles.main}>{children}</main>
         </div>
       </body>
