@@ -1,27 +1,22 @@
-import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { CharacterColumn, CharacterSectionSkeleton } from '@/features/characters';
 import { EpisodesColumn, EpisodesSectionSkeleton } from '@/features/episodes';
 import { FavoritesPanel } from '@/features/favorites';
 import { FlightDivider, PageIntro } from '@/shared/components';
 import { PRODUCT_NAME, PRODUCT_TAGLINE } from '@/shared/constants/brand';
-import {
-  defaultSelectionHref,
-  parseSelection,
-  type SearchParamsRecord,
-} from '@/features/selection';
+import { parseSelection, type SearchParamsRecord } from '@/features/selection';
 import styles from './page.module.css';
 
 interface HomeProps {
   searchParams: Promise<SearchParamsRecord>;
 }
 
-/** SSR: the URL (`c1`, `c2`, `p1`, `p2`) decides what every section renders. */
+/**
+ * SSR: the URL (`c1`, `c2`, `p1`, `p2`) decides what every section renders. A bare `/` never
+ * reaches this page: `src/proxy.ts` redirects it to the default selection first.
+ */
 export default async function Home({ searchParams }: HomeProps) {
   const params = await searchParams;
-  // A bare entry starts with Rick Sanchez as Character #1, written to the URL so it stays the single source of truth.
-  const entry = defaultSelectionHref(params);
-  if (entry) redirect(entry);
   const selection = parseSelection(params);
 
   return (
