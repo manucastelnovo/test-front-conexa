@@ -2,65 +2,95 @@
   position: relative;
 }
 
-/* Room on the top-left for the layers peeking out behind the top card. */
+/*
+ * Fixed footprint: one card plus room on the top-left for the layers peeking out behind it.
+ * Every card is absolutely positioned on the same spot and moved back by its depth.
+ */
 .deck {
   position: relative;
   display: block;
-  padding: var(--favorites-layers-y, 12px) 0 0 var(--favorites-layers-x, 20px);
+  width: calc(var(--favorites-card-width, 240px) + var(--favorites-layers-x, 20px));
+  height: calc(var(--favorites-card-height, 44px) + var(--favorites-layers-y, 12px));
   border-radius: var(--po-r-pill);
   text-align: left;
 }
 
-.card,
-.layer {
-  border-radius: var(--po-r-pill);
-  transition: transform 0.2s ease;
-}
-
 .card {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: var(--po-2);
-  box-sizing: border-box;
-  width: var(--favorites-card-width, 240px);
-  height: var(--favorites-card-height, 44px);
-  padding: 0 var(--po-3) 0 6px;
-  border: var(--po-stroke);
-  background: var(--po-surface-2);
-}
-
-.layer {
   position: absolute;
   top: var(--favorites-layers-y, 12px);
   left: var(--favorites-layers-x, 20px);
-  right: 0;
-  bottom: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--po-2);
+  width: var(--favorites-card-width, 240px);
+  height: var(--favorites-card-height, 44px);
+  padding: 0 var(--po-3) 0 6px;
   border: 1px solid var(--po-ink);
+  border-radius: var(--po-r-pill);
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.35s ease;
 }
 
-.layer[data-depth='1'] {
-  z-index: 2;
+.card[data-tone='paper'] {
+  background: var(--po-surface-2);
+}
+
+.card[data-tone='lilac'] {
   background: var(--po-lilac);
+}
+
+.card[data-tone='mint'] {
+  background: var(--po-mint);
+}
+
+.card[data-depth='0'] {
+  z-index: 3;
+  border: var(--po-stroke);
+}
+
+.card[data-depth='1'] {
+  z-index: 2;
   transform: translate(-10px, -6px);
 }
 
-.layer[data-depth='2'] {
+.card[data-depth='2'] {
   z-index: 1;
-  background: var(--po-mint);
   transform: translate(-20px, -12px);
 }
 
-/* Hovering the deck fans the layers out a little: it reads as "open me". */
-.deck:hover .layer[data-depth='1'],
-.deck[aria-expanded='true'] .layer[data-depth='1'] {
+/* Hovering or opening the deck fans the layers out a little: it reads as "open me". */
+.deck:hover .card[data-depth='1'],
+.deck[aria-expanded='true'] .card[data-depth='1'] {
   transform: translate(-13px, -8px);
 }
 
-.deck:hover .layer[data-depth='2'],
-.deck[aria-expanded='true'] .layer[data-depth='2'] {
+.deck:hover .card[data-depth='2'],
+.deck[aria-expanded='true'] .card[data-depth='2'] {
   transform: translate(-26px, -15px);
+}
+
+/* A newly added favorite is dealt onto the top of the deck. */
+.card[data-entering] {
+  animation: deal 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translate(16px, -22px) rotate(5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+
+  .card[data-entering] {
+    animation: none;
+  }
 }
 
 .avatar {
