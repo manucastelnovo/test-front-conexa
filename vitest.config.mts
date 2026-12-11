@@ -13,6 +13,16 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/*.test.*', 'src/app/**', 'src/test/**'],
+      // A floor against regressions, not a target: behavior-first tests are the goal.
+      thresholds: {
+        statements: 90,
+        branches: 90,
+        functions: 90,
+        lines: 90,
+        // Pure rules and API mapping: every branch is reachable, so every branch is tested.
+        'src/features/*/domain/**': { 100: true, perFile: true },
+        'src/services/adapters/**': { 100: true, perFile: true },
+      },
     },
   },
 });

@@ -9,7 +9,7 @@
 .list {
   height: min(640px, 68vh);
   overflow: hidden;
-  padding: var(--po-1) var(--po-2) var(--po-1) var(--po-1);
+  padding: 6px var(--po-2) 6px 6px;
 }
 
 .pagination {
@@ -19,5 +19,12 @@
 @container character-column (max-width: 560px) {
   .list {
     height: 520px;
+  }
+}
+
+/* Mirrors Pagination's taller touch buttons. */
+@media (pointer: coarse) {
+  .pagination {
+    height: 44px;
   }
 }

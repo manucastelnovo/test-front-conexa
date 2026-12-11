@@ -5,11 +5,12 @@ import { birdperson, mrPoopybutthole, rick } from '@/test/fixtures/characters';
 import { CharacterCard } from './CharacterCard';
 
 describe('CharacterCard', () => {
-  it('shows the name, image, status and species', () => {
+  it('shows the name, status and species, with a decorative image', () => {
     render(<CharacterCard character={rick} selected={false} onSelect={vi.fn()} />);
 
     const card = screen.getByRole('button', { name: 'Rick Sanchez' });
-    expect(screen.getByRole('img', { name: 'Rick Sanchez' })).toBeInTheDocument();
+    // The name is already the button's label: the avatar is not announced a second time.
+    expect(screen.queryByRole('img', { name: 'Rick Sanchez' })).not.toBeInTheDocument();
     expect(card).toHaveAccessibleDescription('Alive - Human');
   });
 

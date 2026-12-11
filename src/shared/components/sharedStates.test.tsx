@@ -13,6 +13,29 @@ describe('ErrorState', () => {
 
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
+
+  it('names its action with actionLabel when retrying is not the way out', async () => {
+    const onRetry = vi.fn();
+    render(
+      <ErrorState message="Character #1 could not be found." actionLabel="Clear selection" onRetry={onRetry} />,
+    );
+
+    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
+
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('inline keeps the full message available and still retries', async () => {
+    const onRetry = vi.fn();
+    render(<ErrorState message="Could not load your favorites." onRetry={onRetry} variant="inline" />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not load your favorites.');
+    expect(screen.getByTitle('Could not load your favorites.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('EmptyState', () => {

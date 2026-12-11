@@ -37,4 +37,11 @@ describe('parseSelection', () => {
   it('drops c2 when the same character is selected on both sides', () => {
     expect(parseSelection({ c1: '5', c2: '5' })).toMatchObject({ c1: 5, c2: null });
   });
+
+  it('ignores an id too large to be represented exactly', () => {
+    expect(parseSelection({ c1: '9007199254740993', p1: '99999999999999999999' })).toMatchObject({
+      c1: null,
+      p1: 1,
+    });
+  });
 });

@@ -10,19 +10,19 @@
 }
 
 .label {
-  font: 500 11px var(--po-mono);
+  font: 500 0.6875rem var(--po-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .title {
-  font-size: 32px;
+  font-size: 2rem;
   font-weight: 600;
   letter-spacing: -0.03em;
 }
 
 .text {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .button {

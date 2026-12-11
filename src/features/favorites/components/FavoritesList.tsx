@@ -1,13 +1,12 @@
 import Image from 'next/image';
-import type { Character } from '@/shared/types';
+import type { Selection } from '@/features/selection';
+import { slotKey, type Character, type Slot } from '@/shared/types';
 import { FavoriteButton } from './FavoriteButton';
 import styles from './FavoritesList.module.css';
 
-type Slot = 1 | 2;
-
 interface FavoritesListProps {
   characters: Character[];
-  selectedIds: { c1: number | null; c2: number | null };
+  selectedIds: Pick<Selection, 'c1' | 'c2'>;
   /** Selects the character on `slot`, or clears `slot` when it already holds it. */
   onUse: (slot: Slot, character: Character) => void;
   onRemove: (character: Character) => void;
@@ -15,7 +14,7 @@ interface FavoritesListProps {
 
 export function FavoritesList({ characters, selectedIds, onUse, onRemove }: FavoritesListProps) {
   const slotOf = (id: number): Slot | null =>
-    id === selectedIds.c1 ? 1 : id === selectedIds.c2 ? 2 : null;
+    ([1, 2] as const).find((slot) => selectedIds[slotKey(slot)] === id) ?? null;
 
   return (
     // biome-ignore lint/a11y/noNoninteractiveTabindex: scrolls when long, so it must be keyboard-focusable (axe scrollable-region-focusable).
@@ -37,7 +36,7 @@ export function FavoritesList({ characters, selectedIds, onUse, onRemove }: Favo
                 type="button"
                 className={styles.use}
                 data-slot={slot}
-                aria-label={`Use as #${slot}`}
+                aria-label={`Use ${character.name} as Character #${slot}`}
                 aria-pressed={pressed}
                 disabled={blocked}
                 title={

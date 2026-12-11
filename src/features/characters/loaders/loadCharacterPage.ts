@@ -1,4 +1,4 @@
-import type { CharacterRepository } from '@/services/characterRepository';
+import type { CharacterRepository } from '@/services';
 import type { Character, LoadResult, Paginated } from '@/shared/types';
 
 export type CharacterPageResult = LoadResult<Paginated<Character>>;
@@ -11,7 +11,8 @@ export async function loadCharacterPage(
   try {
     const data = await repository.getCharacters(page);
     return { status: 'ready', data };
-  } catch {
+  } catch (error) {
+    console.error('loadCharacterPage failed', error);
     return { status: 'error', message: 'Could not load the characters. Please try again.' };
   }
 }

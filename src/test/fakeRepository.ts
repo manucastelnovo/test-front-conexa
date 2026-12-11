@@ -1,4 +1,4 @@
-import type { CharacterRepository } from '@/services/characterRepository';
+import type { CharacterRepository } from '@/services';
 import { allCharacters } from './fixtures/characters';
 import { allEpisodes } from './fixtures/episodes';
 

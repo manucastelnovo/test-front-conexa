@@ -32,3 +32,29 @@ test.describe('Mobile layout', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 });
+
+test.describe('Jump to episodes', () => {
+  test('floats on phones and brings the Episodes title into view', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Mobile-only shortcut');
+    await page.goto('/?c1=1&c2=3');
+    const jump = page.getByRole('button', { name: 'Go to episodes' });
+    const title = page.getByRole('heading', { name: 'Episodes', exact: true, level: 2 });
+
+    await expect(jump).toBeVisible();
+    await expect(title).not.toBeInViewport();
+    await jump.click();
+
+    await expect(title).toBeInViewport();
+    await expect(title).toBeFocused();
+    // Once there, the shortcut gets out of the way.
+    await expect(jump).toBeHidden();
+  });
+
+  test('is not shown on desktop', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Desktop-only check');
+    await page.goto('/?c1=1&c2=3');
+    await expectRickAndSummerEpisodes(page);
+
+    await expect(page.getByRole('button', { name: 'Go to episodes' })).toBeHidden();
+  });
+});

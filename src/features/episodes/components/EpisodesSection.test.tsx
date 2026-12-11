@@ -25,7 +25,7 @@ function itemsIn(title: string): string[] {
 
 describe('EpisodesSection', () => {
   it('shows no episode list and says which character is missing', async () => {
-    render(<EpisodesSection view={await viewFor(rick.id, null)} onRetry={vi.fn()} />);
+    render(<EpisodesSection view={await viewFor(rick.id, null)} onRetry={vi.fn()} onClear={vi.fn()} />);
 
     expect(screen.getByText('Select a character in Character #2')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: /only episodes|shared episodes/i })).not.toBeInTheDocument();
@@ -33,13 +33,13 @@ describe('EpisodesSection', () => {
   });
 
   it('asks for both characters when none is selected', async () => {
-    render(<EpisodesSection view={await viewFor(null, null)} onRetry={vi.fn()} />);
+    render(<EpisodesSection view={await viewFor(null, null)} onRetry={vi.fn()} onClear={vi.fn()} />);
 
     expect(screen.getByText('Select a character in Character #1 and Character #2')).toBeInTheDocument();
   });
 
   it('shows the three sections with their exact titles when both are selected', async () => {
-    render(<EpisodesSection view={await viewFor(rick.id, morty.id)} onRetry={vi.fn()} />);
+    render(<EpisodesSection view={await viewFor(rick.id, morty.id)} onRetry={vi.fn()} onClear={vi.fn()} />);
 
     expect(screen.getByRole('region', { name: ONLY_1 })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: SHARED })).toBeInTheDocument();
@@ -47,21 +47,33 @@ describe('EpisodesSection', () => {
   });
 
   it('shows who is being compared, #1 versus #2, above the lists', async () => {
-    render(<EpisodesSection view={await viewFor(rick.id, morty.id)} onRetry={vi.fn()} />);
+    render(<EpisodesSection view={await viewFor(rick.id, morty.id)} onRetry={vi.fn()} onClear={vi.fn()} />);
 
     const matchup = screen.getByRole('group', { name: 'Compared characters' });
     expect(matchup).toHaveTextContent(`01 · Character #1${rick.name}`);
     expect(matchup).toHaveTextContent(`versus02 · Character #2${morty.name}`);
   });
 
+  it('offers to copy the link only once both characters are loaded', async () => {
+    const { unmount } = render(
+      <EpisodesSection view={await viewFor(rick.id, null)} onRetry={vi.fn()} onClear={vi.fn()} />,
+    );
+    expect(screen.queryByRole('button', { name: 'Copy link' })).not.toBeInTheDocument();
+    unmount();
+
+    render(<EpisodesSection view={await viewFor(rick.id, morty.id)} onRetry={vi.fn()} onClear={vi.fn()} />);
+    const episodes = screen.getByRole('region', { name: 'Episodes' });
+    expect(within(episodes).getByRole('button', { name: 'Copy link' })).toBeInTheDocument();
+  });
+
   it('"Character #1 - Only Episodes" shows exactly episode 1', async () => {
-    render(<EpisodesSection view={await viewFor(rick.id, morty.id)} onRetry={vi.fn()} />);
+    render(<EpisodesSection view={await viewFor(rick.id, morty.id)} onRetry={vi.fn()} onClear={vi.fn()} />);
 
     expect(itemsIn(ONLY_1)).toEqual(['S01E01 - Pilot - December 2, 2013']);
   });
 
   it('"Shared Episodes" shows exactly episodes 2 and 3', async () => {
-    render(<EpisodesSection view={await viewFor(rick.id, morty.id)} onRetry={vi.fn()} />);
+    render(<EpisodesSection view={await viewFor(rick.id, morty.id)} onRetry={vi.fn()} onClear={vi.fn()} />);
 
     const shared = screen.getByRole('region', { name: SHARED });
     expect(within(shared).getAllByRole('listitem')).toHaveLength(2);
@@ -70,20 +82,20 @@ describe('EpisodesSection', () => {
   });
 
   it('"Character #2 - Only Episodes" shows exactly episode 4', async () => {
-    render(<EpisodesSection view={await viewFor(rick.id, morty.id)} onRetry={vi.fn()} />);
+    render(<EpisodesSection view={await viewFor(rick.id, morty.id)} onRetry={vi.fn()} onClear={vi.fn()} />);
 
     expect(itemsIn(ONLY_2)).toEqual(['S01E04 - M. Night Shaym-Aliens! - January 13, 2014']);
   });
 
   it('shows the episode count of each section', async () => {
-    render(<EpisodesSection view={await viewFor(rick.id, morty.id)} onRetry={vi.fn()} />);
+    render(<EpisodesSection view={await viewFor(rick.id, morty.id)} onRetry={vi.fn()} onClear={vi.fn()} />);
 
     const shared = screen.getByRole('region', { name: SHARED });
     expect(within(shared).getByText(/02 episodes/i)).toBeInTheDocument();
   });
 
   it('shows a per-section empty state when a list is empty', async () => {
-    render(<EpisodesSection view={await viewFor(rick.id, birdperson.id)} onRetry={vi.fn()} />);
+    render(<EpisodesSection view={await viewFor(rick.id, birdperson.id)} onRetry={vi.fn()} onClear={vi.fn()} />);
 
     const shared = screen.getByRole('region', { name: SHARED });
     expect(within(shared).queryByRole('listitem')).not.toBeInTheDocument();
@@ -94,11 +106,32 @@ describe('EpisodesSection', () => {
 
   it('shows the error and calls onRetry from the Retry button', async () => {
     const onRetry = vi.fn();
-    render(<EpisodesSection view={{ status: 'error', message: 'Could not load the episodes.' }} onRetry={onRetry} />);
+    render(
+      <EpisodesSection
+        view={{ status: 'error', message: 'Could not load the episodes.', retryable: true }}
+        onRetry={onRetry}
+        onClear={vi.fn()}
+      />,
+    );
 
     expect(screen.getByRole('alert')).toHaveTextContent('Could not load the episodes.');
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers "Clear selection" instead of Retry when a selected character does not exist', async () => {
+    const onRetry = vi.fn();
+    const onClear = vi.fn();
+    render(
+      <EpisodesSection view={await viewFor(rick.id, 9999)} onRetry={onRetry} onClear={onClear} />,
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Character #2 could not be found.');
+    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
+
+    expect(onClear).toHaveBeenCalledWith([2]);
+    expect(onRetry).not.toHaveBeenCalled();
   });
 });
 

@@ -9,7 +9,6 @@ export interface FavoritesState {
   /** Character IDs only: details are resolved through the repository, never stored here. */
   characterIds: number[];
   toggle: (id: number) => void;
-  isFavorite: (id: number) => boolean;
 }
 
 export type PersistedFavorites = Pick<FavoritesState, 'characterIds'>;
@@ -43,7 +42,7 @@ const serverStorage: StateStorage = {
 
 export const useFavoritesStore = create<FavoritesState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       characterIds: [],
       toggle: (id) =>
         set(({ characterIds }) => ({
@@ -51,7 +50,6 @@ export const useFavoritesStore = create<FavoritesState>()(
             ? characterIds.filter((favoriteId) => favoriteId !== id)
             : [...characterIds, id],
         })),
-      isFavorite: (id) => get().characterIds.includes(id),
     }),
     {
       name: FAVORITES_STORAGE_KEY,

@@ -4,7 +4,13 @@ import type { CharacterDto, EpisodeDto, PageDto } from './adapters/dtos';
 import { toCharacter } from './adapters/toCharacter';
 import { toEpisode } from './adapters/toEpisode';
 
-export const API_BASE_URL = 'https://rickandmortyapi.com/api';
+export const DEFAULT_API_BASE_URL = 'https://rickandmortyapi.com/api';
+
+/**
+ * Server-side override (e.g. a mirror or a local mock). Not `NEXT_PUBLIC_`: the browser-side
+ * favorites requests always use the public default.
+ */
+export const API_BASE_URL = process.env.RICK_AND_MORTY_API_URL || DEFAULT_API_BASE_URL;
 
 /** The API data is public and practically static: cache it for a day (ISR at data level). */
 export const ONE_DAY = 60 * 60 * 24;
@@ -19,31 +25,54 @@ class ApiError extends Error {
   }
 }
 
-async function get<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    next: { revalidate: ONE_DAY },
-  });
-  if (!res.ok) throw new ApiError(res.status, path);
-  return res.json() as Promise<T>;
+/** Pause before the single retry of a transient failure. */
+export const RETRY_DELAY_MS = 300;
+
+/** Rate limiting (429) and server errors (5xx) are worth one more try; 4xx are not. */
+function isTransient(status: number): boolean {
+  return status === 429 || status >= 500;
 }
 
-async function getCharacterPage(page: number): Promise<Paginated<Character>> {
-  const body = await get<PageDto<CharacterDto>>(`/character?page=${page}`);
-  return { items: body.results.map(toCharacter), page, totalPages: body.info.pages };
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/**
- * Batch endpoints (`/character/1,2`) return an array, but a single id
- * returns a bare object. Empty lists never hit the API.
- */
-async function getMany<T>(resource: 'character' | 'episode', ids: number[]): Promise<T[]> {
-  const unique = [...new Set(ids)];
-  if (unique.length === 0) return [];
-  const body = await get<T | T[]>(`/${resource}/${unique.join(',')}`);
-  return Array.isArray(body) ? body : [body];
+interface RickAndMortyRepositoryOptions {
+  /** Delay before retrying a 429/5xx once. Tests pass 0 so no real time passes. */
+  retryDelayMs?: number;
 }
 
-export function createRickAndMortyRepository(): CharacterRepository {
+export function createRickAndMortyRepository({
+  retryDelayMs = RETRY_DELAY_MS,
+}: RickAndMortyRepositoryOptions = {}): CharacterRepository {
+  async function get<T>(path: string): Promise<T> {
+    const url = `${API_BASE_URL}${path}`;
+    const init: RequestInit = { next: { revalidate: ONE_DAY } };
+    let res = await fetch(url, init);
+    if (isTransient(res.status)) {
+      await wait(retryDelayMs);
+      res = await fetch(url, init);
+    }
+    if (!res.ok) throw new ApiError(res.status, path);
+    return res.json() as Promise<T>;
+  }
+
+  async function getCharacterPage(page: number): Promise<Paginated<Character>> {
+    const body = await get<PageDto<CharacterDto>>(`/character?page=${page}`);
+    return { items: body.results.map(toCharacter), page, totalPages: body.info.pages };
+  }
+
+  /**
+   * Batch endpoints (`/character/1,2`) return an array, but a single id
+   * returns a bare object. Empty lists never hit the API.
+   */
+  async function getMany<T>(resource: 'character' | 'episode', ids: number[]): Promise<T[]> {
+    const unique = [...new Set(ids)];
+    if (unique.length === 0) return [];
+    const body = await get<T | T[]>(`/${resource}/${unique.join(',')}`);
+    return Array.isArray(body) ? body : [body];
+  }
+
   return {
     /**
      * The API answers 404 for a page past the last one (e.g. a hand-edited `?p1=999`).

@@ -7,9 +7,9 @@ import {
   useFavoritesHydrated,
   useFavoritesStore,
 } from '@/features/favorites';
-import { useSelectedCharacters, type Slot } from '@/features/selection';
+import { useSelectedCharacters } from '@/features/selection';
 import { EmptyState, ErrorState } from '@/shared/components';
-import type { Character } from '@/shared/types';
+import { slotAccent, slotKey, type Character, type Slot } from '@/shared/types';
 import type { CharacterPageResult } from '../loaders/loadCharacterPage';
 import { CharacterCard } from '../components/CharacterCard';
 import { CharacterList } from '../components/CharacterList';
@@ -22,29 +22,40 @@ interface CharacterSectionProps {
   result: CharacterPageResult;
 }
 
+/**
+ * Mono header line: what this column holds. The name is only known when the selected card is on
+ * the page being shown; otherwise the id is enough (the episodes matchup shows the full name).
+ */
+function headerMeta(selectedId: number | null, result: CharacterPageResult): string {
+  if (selectedId === null) return 'Pick a character';
+  const onPage =
+    result.status === 'ready' ? result.data.items.find((character) => character.id === selectedId) : undefined;
+  return onPage ? onPage.name : `#${selectedId} selected`;
+}
+
 /** Client container: wires one character column to the URL selection and pagination. */
 export function CharacterSection({ slot, result }: CharacterSectionProps) {
   const router = useRouter();
-  const { selection, isPending, select, clear, setPage } = useSelectedCharacters();
+  const { selection, isPaging, select, clear, setPage } = useSelectedCharacters();
   const favoritesHydrated = useFavoritesHydrated();
   const favoriteIds = useFavoritesStore((state) => state.characterIds);
   const toggleFavorite = useFavoritesStore((state) => state.toggle);
 
   const otherSlot: Slot = slot === 1 ? 2 : 1;
-  const selectedId = slot === 1 ? selection.c1 : selection.c2;
-  const otherId = slot === 1 ? selection.c2 : selection.c1;
-  const accent = slot === 1 ? 'first' : 'second';
+  const selectedId = selection[slotKey(slot)];
+  const otherId = selection[slotKey(otherSlot)];
+  const accent = slotAccent(slot);
 
   const handleSelect = (character: Character) => {
     if (character.id === selectedId) clear(slot);
     else select(slot, character.id);
   };
 
-  const meta = selectedId === null ? 'None selected' : `ID ${selectedId} selected`;
+  const meta = headerMeta(selectedId, result);
 
   return (
-    <CharacterSectionFrame slot={slot} accent={accent} meta={meta}>
-      <div className={styles.body} data-pending={isPending} aria-busy={isPending}>
+    <CharacterSectionFrame slot={slot} meta={meta}>
+      <div className={styles.body} data-pending={isPaging} aria-busy={isPaging}>
         {result.status === 'error' ? (
           <ErrorState message={result.message} onRetry={() => router.refresh()} />
         ) : result.data.items.length === 0 ? (
@@ -58,7 +69,7 @@ export function CharacterSection({ slot, result }: CharacterSectionProps) {
                   type="button"
                   className={styles.firstPage}
                   onClick={() => setPage(slot, 1)}
-                  disabled={isPending}
+                  disabled={isPaging}
                 >
                   Go to first page
                 </button>
@@ -67,7 +78,9 @@ export function CharacterSection({ slot, result }: CharacterSectionProps) {
           />
         ) : (
           <>
+            {/* Keyed by page: a new page is a new list, so it starts scrolled to the top. */}
             <CharacterList
+              key={result.data.page}
               characters={result.data.items}
               label={`Character #${slot} options`}
               renderCard={(character) => (
@@ -99,7 +112,7 @@ export function CharacterSection({ slot, result }: CharacterSectionProps) {
               page={result.data.page}
               totalPages={result.data.totalPages}
               onPageChange={(page) => setPage(slot, page)}
-              disabled={isPending}
+              disabled={isPaging}
             />
           </>
         )}

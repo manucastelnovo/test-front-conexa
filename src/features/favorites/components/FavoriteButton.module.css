@@ -49,3 +49,16 @@
   cursor: wait;
   opacity: 0.6;
 }
+
+/*
+ * Touch screens: the star keeps its 32px look, but an invisible ring grows the tap target to
+ * 44px. It lives on ::after (::before is the favorite disc).
+ */
+@media (pointer: coarse) {
+  .root::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+  }
+}

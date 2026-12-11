@@ -31,7 +31,7 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -43,7 +43,7 @@
   border-radius: var(--po-r-pill);
   border: 1.5px solid var(--po-line);
   background: var(--po-line);
-  font: 500 11px var(--po-mono);
+  font: 500 0.6875rem var(--po-mono);
   color: var(--po-ink);
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
@@ -69,4 +69,16 @@
   border-style: dashed;
   background: var(--po-canvas);
   color: var(--po-muted);
+}
+
+/* Touch screens: 44px slot buttons in a taller row (the popover floats, so nothing shifts). */
+@media (pointer: coarse) {
+  .item {
+    height: 56px;
+  }
+
+  .use {
+    width: 44px;
+    height: 44px;
+  }
 }

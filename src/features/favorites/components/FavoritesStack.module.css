@@ -108,7 +108,7 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -119,7 +119,7 @@
   padding: 2px 8px;
   border-radius: var(--po-r-pill);
   background: var(--po-ink);
-  font: 500 11px var(--po-mono);
+  font: 500 0.6875rem var(--po-mono);
   color: var(--po-lime);
 }
 

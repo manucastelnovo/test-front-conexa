@@ -1,13 +1,14 @@
-import type { CharacterRepository } from '@/services/characterRepository';
-import type { Character, Episode } from '@/shared/types';
+import type { CharacterRepository } from '@/services';
+import type { Character, Episode, Slot, SlotKey } from '@/shared/types';
 import { splitEpisodes } from '../domain/splitEpisodes';
-
-export type MissingSlot = 'c1' | 'c2';
 
 /** Guarded state machine: episodes are only requested once both characters are selected. */
 export type EpisodesView =
-  | { status: 'missing'; missing: MissingSlot[] }
-  | { status: 'error'; message: string }
+  | { status: 'missing'; missing: SlotKey[] }
+  /** A failed request: trying again may work. */
+  | { status: 'error'; message: string; retryable: true }
+  /** A selected id the API does not know: retrying cannot help, clearing `notFound` does. */
+  | { status: 'error'; message: string; retryable: false; notFound: Slot[] }
   | {
       status: 'ready';
       onlyA: Episode[];
@@ -18,6 +19,10 @@ export type EpisodesView =
 
 const LOAD_ERROR = 'Could not load the episodes. Please try again.';
 
+function notFoundMessage(notFound: Slot[]): string {
+  return `${notFound.map((slot) => `Character #${slot}`).join(' and ')} could not be found.`;
+}
+
 export async function loadEpisodesView(
   repository: CharacterRepository,
   c1: number | null,
@@ -26,7 +31,7 @@ export async function loadEpisodesView(
   // The same character on both sides is never a valid pair: treat #2 as missing.
   const second = c2 !== null && c2 === c1 ? null : c2;
 
-  const missing: MissingSlot[] = [];
+  const missing: SlotKey[] = [];
   if (c1 === null) missing.push('c1');
   if (second === null) missing.push('c2');
   if (c1 === null || second === null) return { status: 'missing', missing };
@@ -37,8 +42,10 @@ export async function loadEpisodesView(
     const characterA = found.find((c) => c.id === c1);
     const characterB = found.find((c) => c.id === second);
     if (!characterA || !characterB) {
-      const slot = characterA ? '#2' : '#1';
-      return { status: 'error', message: `Character ${slot} could not be found.` };
+      const notFound: Slot[] = [];
+      if (!characterA) notFound.push(1);
+      if (!characterB) notFound.push(2);
+      return { status: 'error', message: notFoundMessage(notFound), retryable: false, notFound };
     }
 
     const split = splitEpisodes(characterA.episodeIds, characterB.episodeIds);
@@ -46,6 +53,11 @@ export async function loadEpisodesView(
     const episodes = await repository.getEpisodesByIds(union);
 
     const byId = new Map(episodes.map((episode) => [episode.id, episode]));
+    const unresolved = union.filter((id) => !byId.has(id));
+    if (unresolved.length > 0) {
+      // The lists stay usable without them, but the API data is inconsistent: leave a trace.
+      console.warn(`loadEpisodesView: the API did not return episodes ${unresolved.join(', ')}`);
+    }
     const resolve = (ids: number[]) =>
       ids.flatMap((id) => {
         const episode = byId.get(id);
@@ -59,7 +71,8 @@ export async function loadEpisodesView(
       onlyB: resolve(split.onlyB),
       characters: [characterA, characterB],
     };
-  } catch {
-    return { status: 'error', message: LOAD_ERROR };
+  } catch (error) {
+    console.error('loadEpisodesView failed', error);
+    return { status: 'error', message: LOAD_ERROR, retryable: true };
   }
 }

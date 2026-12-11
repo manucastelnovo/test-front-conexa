@@ -1,27 +1,38 @@
-import { redirect } from 'next/navigation';
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { CharacterColumn, CharacterSectionSkeleton } from '@/features/characters';
-import { EpisodesColumn, EpisodesSectionSkeleton } from '@/features/episodes';
+import {
+  EPISODES_ANCHOR_ID,
+  EpisodesColumn,
+  EpisodesSectionSkeleton,
+  getMatchupMetadata,
+  JumpToEpisodesButton,
+} from '@/features/episodes';
 import { FavoritesPanel } from '@/features/favorites';
 import { FlightDivider, PageIntro } from '@/shared/components';
 import { PRODUCT_NAME, PRODUCT_TAGLINE } from '@/shared/constants/brand';
-import {
-  defaultSelectionHref,
-  parseSelection,
-  type SearchParamsRecord,
-} from '@/features/selection';
+import { parseSelection, type SearchParamsRecord } from '@/features/selection';
 import styles from './page.module.css';
 
 interface HomeProps {
   searchParams: Promise<SearchParamsRecord>;
 }
 
-/** SSR: the URL (`c1`, `c2`, `p1`, `p2`) decides what every section renders. */
+/**
+ * A shared link names the pair and gets its own preview image. Only the two characters are
+ * read (the same cached request the episodes section makes); without a pair, layout defaults.
+ */
+export async function generateMetadata({ searchParams }: HomeProps): Promise<Metadata> {
+  const { c1, c2 } = parseSelection(await searchParams);
+  return getMatchupMetadata(c1, c2);
+}
+
+/**
+ * SSR: the URL (`c1`, `c2`, `p1`, `p2`) decides what every section renders. A bare `/` never
+ * reaches this page: `src/proxy.ts` redirects it to the default selection first.
+ */
 export default async function Home({ searchParams }: HomeProps) {
   const params = await searchParams;
-  // A bare entry starts with Rick Sanchez as Character #1, written to the URL so it stays the single source of truth.
-  const entry = defaultSelectionHref(params);
-  if (entry) redirect(entry);
   const selection = parseSelection(params);
 
   return (
@@ -48,10 +59,16 @@ export default async function Home({ searchParams }: HomeProps) {
         Keyed by the pair: a new pair is a new boundary, so its skeleton shows right away.
         Without the key, the selection transition would hold the whole page (and keep the
         clicked column dimmed) until the uncached episode comparison finished loading.
+        The wrapper around it is stable: the jump shortcut observes and scrolls to it.
       */}
-      <Suspense key={`${selection.c1}-${selection.c2}`} fallback={<EpisodesSectionSkeleton />}>
-        <EpisodesColumn c1={selection.c1} c2={selection.c2} />
-      </Suspense>
+      <div id={EPISODES_ANCHOR_ID} className={styles.episodes}>
+        <Suspense key={`${selection.c1}-${selection.c2}`} fallback={<EpisodesSectionSkeleton />}>
+          <EpisodesColumn c1={selection.c1} c2={selection.c2} />
+        </Suspense>
+      </div>
+
+      {/* Rendered once, outside the keyed boundary, so a new pair never remounts it. */}
+      <JumpToEpisodesButton />
     </div>
   );
 }

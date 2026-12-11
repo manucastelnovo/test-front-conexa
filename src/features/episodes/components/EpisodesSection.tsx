@@ -1,8 +1,8 @@
-import { useId } from 'react';
-import { EmptyState, ErrorState } from '@/shared/components';
-import type { Episode } from '@/shared/types';
-import type { EpisodesView, MissingSlot } from '../loaders/loadEpisodesView';
-import { EpisodeList } from './EpisodeList';
+import { CopyLinkButton, EmptyState, ErrorState } from '@/shared/components';
+import type { Accent, Character, Slot, SlotKey } from '@/shared/types';
+import type { EpisodesView } from '../loaders/loadEpisodesView';
+import { ColumnPreview } from './ColumnPreview';
+import { EpisodeColumn } from './EpisodeColumn';
 import { EpisodesFrame } from './EpisodesFrame';
 import { Matchup } from './Matchup';
 import styles from './EpisodesSection.module.css';
@@ -10,75 +10,47 @@ import styles from './EpisodesSection.module.css';
 interface EpisodesSectionProps {
   view: EpisodesView;
   onRetry: () => void;
+  /** Way out of a selection the API does not know: clears those slots. */
+  onClear: (slots: Slot[]) => void;
 }
 
-const SLOT_LABEL: Record<MissingSlot, string> = { c1: 'Character #1', c2: 'Character #2' };
+type ColumnKey = 'onlyA' | 'shared' | 'onlyB';
 
-function missingMessage(missing: MissingSlot[]): string {
+/** The three lists, in display order. The waiting preview and the loaded view share it. */
+const COLUMNS: ReadonlyArray<{ key: ColumnKey; title: string; accent: Accent }> = [
+  { key: 'onlyA', title: 'Character #1 - Only Episodes', accent: 'first' },
+  { key: 'shared', title: 'Character #1 & Character #2 - Shared Episodes', accent: 'shared' },
+  { key: 'onlyB', title: 'Character #2 - Only Episodes', accent: 'second' },
+];
+
+const SLOT_LABEL: Record<SlotKey, string> = { c1: 'Character #1', c2: 'Character #2' };
+
+function missingMessage(missing: SlotKey[]): string {
   return `Select a character in ${missing.map((slot) => SLOT_LABEL[slot]).join(' and ')}`;
 }
 
-function countLabel(count: number): string {
-  return `${String(count).padStart(2, '0')} ${count === 1 ? 'episode' : 'episodes'}`;
-}
-
-type ColumnAccent = 'first' | 'shared' | 'second';
-
-interface EpisodeColumnProps {
-  title: string;
-  subtitle: string;
-  accent: ColumnAccent;
-  episodes: Episode[];
-  emptyMessage: string;
-}
-
-function EpisodeColumn({ title, subtitle, accent, episodes, emptyMessage }: EpisodeColumnProps) {
-  const titleId = useId();
-
-  return (
-    <section className={styles.column} aria-labelledby={titleId} data-accent={accent}>
-      <header className={styles.columnHeader}>
-        <p className={styles.count}>{`${countLabel(episodes.length)} · ${subtitle}`}</p>
-        <h3 id={titleId} className={styles.columnTitle}>
-          {title}
-        </h3>
-      </header>
-      <EpisodeList episodes={episodes} emptyMessage={emptyMessage} />
-    </section>
-  );
-}
-
-interface ColumnPreviewProps {
-  title: string;
-  accent: ColumnAccent;
-  note: string;
-}
-
-/** Empty shell of a column, shown while waiting so the layout is already in place. */
-function ColumnPreview({ title, accent, note }: ColumnPreviewProps) {
-  return (
-    <div className={styles.column} data-accent={accent} data-preview="true">
-      <div className={styles.columnHeader}>
-        <p className={styles.count}>Pending</p>
-        <p className={styles.columnTitle}>{title}</p>
-      </div>
-      <div className={styles.preview}>
-        <span className={styles.previewLine} />
-        <span className={styles.previewLine} />
-        <span className={styles.previewLine} />
-        <span className={styles.previewLine} />
-        <p className={styles.previewNote}>{note}</p>
-      </div>
-    </div>
-  );
-}
-
-function waitingNote(slot: MissingSlot, missing: MissingSlot[]): string {
+function waitingNote(slot: SlotKey, missing: SlotKey[]): string {
   return missing.includes(slot) ? `Waiting for ${SLOT_LABEL[slot]}` : `${SLOT_LABEL[slot]} ready`;
 }
 
+function previewNote(key: ColumnKey, missing: SlotKey[]): string {
+  if (key === 'onlyA') return waitingNote('c1', missing);
+  if (key === 'onlyB') return waitingNote('c2', missing);
+  return missing.length === 2 ? 'Waiting for both' : waitingNote(missing[0], missing);
+}
+
+function columnCopy(key: ColumnKey, first: Character, second: Character) {
+  if (key === 'onlyA') {
+    return { subtitle: first.name, emptyMessage: `No episodes with only ${first.name}.` };
+  }
+  if (key === 'onlyB') {
+    return { subtitle: second.name, emptyMessage: `No episodes with only ${second.name}.` };
+  }
+  return { subtitle: 'Both', emptyMessage: 'No episodes shared by both characters.' };
+}
+
 /** Presentational: renders the server-decided episodes state machine. */
-export function EpisodesSection({ view, onRetry }: EpisodesSectionProps) {
+export function EpisodesSection({ view, onRetry, onClear }: EpisodesSectionProps) {
   if (view.status === 'missing') {
     return (
       <EpisodesFrame meta="Comparison · Waiting for selection">
@@ -90,21 +62,9 @@ export function EpisodesSection({ view, onRetry }: EpisodesSectionProps) {
           />
           {/* Visual preview only: the status above already says what is missing. */}
           <div className={styles.columns} aria-hidden="true">
-            <ColumnPreview
-              title="Character #1 - Only Episodes"
-              accent="first"
-              note={waitingNote('c1', view.missing)}
-            />
-            <ColumnPreview
-              title="Character #1 & Character #2 - Shared Episodes"
-              accent="shared"
-              note={view.missing.length === 2 ? 'Waiting for both' : waitingNote(view.missing[0], view.missing)}
-            />
-            <ColumnPreview
-              title="Character #2 - Only Episodes"
-              accent="second"
-              note={waitingNote('c2', view.missing)}
-            />
+            {COLUMNS.map(({ key, accent }) => (
+              <ColumnPreview key={key} accent={accent} note={previewNote(key, view.missing)} />
+            ))}
           </div>
         </div>
       </EpisodesFrame>
@@ -114,7 +74,15 @@ export function EpisodesSection({ view, onRetry }: EpisodesSectionProps) {
   if (view.status === 'error') {
     return (
       <EpisodesFrame meta="Comparison · Error">
-        <ErrorState message={view.message} onRetry={onRetry} />
+        {view.retryable ? (
+          <ErrorState message={view.message} onRetry={onRetry} />
+        ) : (
+          <ErrorState
+            message={view.message}
+            actionLabel="Clear selection"
+            onRetry={() => onClear(view.notFound)}
+          />
+        )}
       </EpisodesFrame>
     );
   }
@@ -122,32 +90,23 @@ export function EpisodesSection({ view, onRetry }: EpisodesSectionProps) {
   const [first, second] = view.characters;
 
   return (
-    <EpisodesFrame meta={`Comparison · ${first.name} vs ${second.name}`}>
+    <EpisodesFrame
+      meta={`Comparison · ${first.name} vs ${second.name}`}
+      action={<CopyLinkButton />}
+    >
       {/* Same slot as the waiting status: who is being compared, right above the lists. */}
       <div className={styles.ready}>
         <Matchup first={first} second={second} />
         <div className={styles.columns}>
-          <EpisodeColumn
-            title="Character #1 - Only Episodes"
-            subtitle={first.name}
-            accent="first"
-            episodes={view.onlyA}
-            emptyMessage={`No episodes with only ${first.name}.`}
-          />
-          <EpisodeColumn
-            title="Character #1 & Character #2 - Shared Episodes"
-            subtitle="Both"
-            accent="shared"
-            episodes={view.shared}
-            emptyMessage="No episodes shared by both characters."
-          />
-          <EpisodeColumn
-            title="Character #2 - Only Episodes"
-            subtitle={second.name}
-            accent="second"
-            episodes={view.onlyB}
-            emptyMessage={`No episodes with only ${second.name}.`}
-          />
+          {COLUMNS.map(({ key, title, accent }) => (
+            <EpisodeColumn
+              key={key}
+              title={title}
+              accent={accent}
+              episodes={view[key]}
+              {...columnCopy(key, first, second)}
+            />
+          ))}
         </div>
       </div>
     </EpisodesFrame>

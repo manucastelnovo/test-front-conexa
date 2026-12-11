@@ -1,11 +1,11 @@
 import Image from 'next/image';
 import { StatusBadge } from '@/shared/components';
-import type { Character } from '@/shared/types';
+import type { Character, Slot } from '@/shared/types';
 import styles from './Matchup.module.css';
 
 interface ContenderProps {
   character: Character;
-  slot: 1 | 2;
+  slot: Slot;
 }
 
 function Contender({ character, slot }: ContenderProps) {

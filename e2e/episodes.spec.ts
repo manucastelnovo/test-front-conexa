@@ -47,5 +47,6 @@ test.describe('Episode comparison', () => {
     await page.goto('/?c1=1&c2=3');
 
     await expectRickAndSummerEpisodes(page);
+    await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible();
   });
 });
