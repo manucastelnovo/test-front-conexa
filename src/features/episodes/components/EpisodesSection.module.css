@@ -23,7 +23,10 @@
   border-bottom: var(--po-stroke);
 }
 
-/* One decoration per card, different per column: tint circle, concentric rings, wavy line. */
+/*
+ * One decoration per card, different per column (tint circle, concentric rings, wavy line),
+ * each in its own spot so the three headers never repeat the same corner.
+ */
 .columnHeader::after {
   content: '';
   position: absolute;
@@ -38,6 +41,11 @@
   background: var(--po-lime);
 }
 .column[data-accent='lime'] .columnHeader::after {
+  /* Rising from the bottom edge, a little past the middle. */
+  top: auto;
+  right: auto;
+  bottom: -40px;
+  left: 56%;
   background: var(--po-lime-tint);
 }
 
@@ -45,8 +53,10 @@
   background: var(--po-lilac);
 }
 .column[data-accent='lilac'] .columnHeader::after {
-  top: -6px;
-  right: 8px;
+  /* Cut by the top edge, toward the center. */
+  top: -12px;
+  right: auto;
+  left: 32%;
   width: 22px;
   height: 22px;
   border: 1.5px solid rgb(17 17 17 / 0.3);
@@ -61,8 +71,11 @@
   background: var(--po-coral);
 }
 .column[data-accent='coral'] .columnHeader::after {
-  top: 14px;
-  right: 14px;
+  /* Low on the right, slightly tilted. */
+  top: auto;
+  right: 22px;
+  bottom: 10px;
+  transform: rotate(-10deg);
   width: 64px;
   height: 22px;
   border-radius: 0;
