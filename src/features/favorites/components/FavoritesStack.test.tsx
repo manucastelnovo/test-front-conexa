@@ -69,7 +69,7 @@ describe('FavoritesStack', () => {
       const { deck, onUse } = renderStack();
 
       await userEvent.click(deck);
-      await userEvent.click(screen.getAllByRole('button', { name: 'Use as #1' })[0] as HTMLElement);
+      await userEvent.click(screen.getByRole('button', { name: 'Use Rick Sanchez as Character #1' }));
 
       expect(onUse).toHaveBeenCalledWith(1, rick);
       expect(list()).toBeVisible();

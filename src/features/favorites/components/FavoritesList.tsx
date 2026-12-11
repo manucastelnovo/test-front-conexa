@@ -36,7 +36,7 @@ export function FavoritesList({ characters, selectedIds, onUse, onRemove }: Favo
                 type="button"
                 className={styles.use}
                 data-slot={slot}
-                aria-label={`Use as #${slot}`}
+                aria-label={`Use ${character.name} as Character #${slot}`}
                 aria-pressed={pressed}
                 disabled={blocked}
                 title={

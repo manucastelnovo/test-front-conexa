@@ -27,7 +27,7 @@
 }
 
 .title {
-  font: 500 11px var(--po-mono);
+  font: 500 0.6875rem var(--po-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--po-muted);
@@ -37,7 +37,7 @@
   padding: 2px 8px;
   border-radius: var(--po-r-pill);
   background: var(--po-ink);
-  font: 500 11px var(--po-mono);
+  font: 500 0.6875rem var(--po-mono);
   color: var(--po-lime);
 }
 
@@ -62,7 +62,7 @@
   line-height: 1.2;
   border: 1px dashed var(--po-dot);
   border-radius: var(--po-r-pill);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .emptyTitle {

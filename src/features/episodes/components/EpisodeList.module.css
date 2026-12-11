@@ -14,7 +14,7 @@
   padding: var(--po-5) var(--po-4);
   border: 1px dashed var(--po-muted);
   border-radius: var(--po-r-md);
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--po-ink-2);
 }
 

@@ -9,21 +9,21 @@
 }
 
 .label {
-  font: 500 11px var(--po-mono);
+  font: 500 0.6875rem var(--po-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--po-muted);
 }
 
 .message {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--po-ink);
 }
 
 .hint {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--po-muted);
 }
 

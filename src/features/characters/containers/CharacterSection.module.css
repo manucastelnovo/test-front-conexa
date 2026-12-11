@@ -28,3 +28,9 @@
 .firstPage:hover {
   background: var(--po-ink-2);
 }
+
+@media (pointer: coarse) {
+  .firstPage {
+    height: 44px;
+  }
+}

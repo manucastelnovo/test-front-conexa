@@ -62,13 +62,8 @@ export function EpisodesSection({ view, onRetry, onClear }: EpisodesSectionProps
           />
           {/* Visual preview only: the status above already says what is missing. */}
           <div className={styles.columns} aria-hidden="true">
-            {COLUMNS.map(({ key, title, accent }) => (
-              <ColumnPreview
-                key={key}
-                title={title}
-                accent={accent}
-                note={previewNote(key, view.missing)}
-              />
+            {COLUMNS.map(({ key, accent }) => (
+              <ColumnPreview key={key} accent={accent} note={previewNote(key, view.missing)} />
             ))}
           </div>
         </div>

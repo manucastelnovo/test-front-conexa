@@ -4,7 +4,8 @@
   gap: var(--po-3);
   max-height: min(640px, 68vh);
   overflow-y: auto;
-  padding: var(--po-1) var(--po-2) var(--po-1) var(--po-1);
+  /* Room for the card focus ring (2px + 3px offset), which overflow would otherwise clip. */
+  padding: 6px var(--po-2) 6px 6px;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
 }

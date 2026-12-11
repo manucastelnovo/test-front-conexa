@@ -18,7 +18,8 @@ export function CharacterSectionFrame({ slot, meta, children }: CharacterSection
       <header className={styles.header}>
         <p className={styles.meta}>
           <span className={styles.dot} aria-hidden="true" />
-          {`0${slot} · ${meta}`}
+          {/* One line: a long character name ellipsizes instead of growing the header. */}
+          <span className={styles.metaText}>{`0${slot} · ${meta}`}</span>
         </p>
         <h2 id={titleId} className={styles.title}>
           {`Character #${slot}`}

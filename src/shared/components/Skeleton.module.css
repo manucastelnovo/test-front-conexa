@@ -3,8 +3,15 @@
   gap: var(--po-3);
 }
 
+/* Same grid as CharacterList: two cards per row, one when the character column is narrow. */
 .root[data-variant='card'] {
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@container character-column (max-width: 560px) {
+  .root[data-variant='card'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .block {

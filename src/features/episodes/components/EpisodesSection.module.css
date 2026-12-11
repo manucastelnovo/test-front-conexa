@@ -160,7 +160,7 @@
 
 .previewNote {
   margin-top: var(--po-2);
-  font: 500 11px var(--po-mono);
+  font: 500 0.6875rem var(--po-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--po-muted);
@@ -169,7 +169,7 @@
 .count {
   position: relative;
   z-index: 1;
-  font: 500 11px var(--po-mono);
+  font: 500 0.6875rem var(--po-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--po-ink);
@@ -178,7 +178,7 @@
 .columnTitle {
   position: relative;
   z-index: 1;
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.01em;

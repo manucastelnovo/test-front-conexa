@@ -29,14 +29,14 @@
 }
 
 .meta {
-  font: 500 11px var(--po-mono);
+  font: 500 0.6875rem var(--po-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--po-muted);
 }
 
 .title {
-  font-size: 28px;
+  font-size: 1.75rem;
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.03em;

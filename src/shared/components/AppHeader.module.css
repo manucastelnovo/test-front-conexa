@@ -12,7 +12,7 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
-  font: 500 11px var(--po-mono);
+  font: 500 0.6875rem var(--po-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--po-ink-2);
@@ -52,7 +52,7 @@
 }
 
 .source {
-  font: 500 10px var(--po-mono);
+  font: 500 0.625rem var(--po-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--po-muted);

@@ -10,13 +10,13 @@
 }
 
 .label {
-  font: 500 11px var(--po-mono);
+  font: 500 0.6875rem var(--po-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .message {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -36,4 +36,59 @@
 
 .retry:hover {
   background: var(--po-ink-2);
+}
+
+/* Touch screens: at least a 44px tap target. */
+@media (pointer: coarse) {
+  .retry {
+    height: 44px;
+  }
+}
+
+/*
+ * Inline: a pill with the same box as the slot it sits in (the favorites card, 240x44 by
+ * default). The message ellipsizes on one line; its full text stays in the DOM and tooltip.
+ */
+.root[data-variant='inline'] {
+  display: flex;
+  align-items: center;
+  gap: var(--po-2);
+  width: var(--favorites-card-width, 240px);
+  height: var(--favorites-card-height, 44px);
+  margin-left: var(--favorites-layers-x, 0px);
+  padding: 0 4px 0 var(--po-4);
+  border-radius: var(--po-r-pill);
+}
+
+.root[data-variant='inline'] .message {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.root[data-variant='inline'] .retry {
+  position: relative;
+  flex: none;
+  gap: var(--po-1);
+  height: 34px;
+  padding: 0 var(--po-3);
+  border-radius: var(--po-r-pill);
+  font-size: 0.75rem;
+}
+
+/* Touch: the pill cannot grow past its slot, so an invisible ring makes the tap target 44px. */
+@media (pointer: coarse) {
+  .root[data-variant='inline'] .retry {
+    height: 34px;
+  }
+
+  .root[data-variant='inline'] .retry::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: inherit;
+  }
 }

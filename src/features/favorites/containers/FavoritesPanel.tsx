@@ -52,7 +52,7 @@ export function FavoritesPanel({ repository }: FavoritesPanelProps) {
           <span className={styles.emptyHint}>Star a card to pin it here.</span>
         </p>
       ) : favorites.status === 'error' ? (
-        <ErrorState message={favorites.message} onRetry={favorites.retry} />
+        <ErrorState message={favorites.message} onRetry={favorites.retry} variant="inline" />
       ) : favorites.characters.length === 0 ? (
         <Skeleton label="Loading favorites" count={1} variant="chip" />
       ) : (

@@ -38,10 +38,11 @@ export function CharacterCard({
       data-selected={selected}
       data-disabled={disabled}
     >
+      {/* Decorative: the name is already the button's label right next to it. */}
       <Image
         className={styles.image}
         src={character.image}
-        alt={character.name}
+        alt=""
         width={96}
         height={96}
       />

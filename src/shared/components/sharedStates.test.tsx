@@ -25,6 +25,17 @@ describe('ErrorState', () => {
 
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
+
+  it('inline keeps the full message available and still retries', async () => {
+    const onRetry = vi.fn();
+    render(<ErrorState message="Could not load your favorites." onRetry={onRetry} variant="inline" />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not load your favorites.');
+    expect(screen.getByTitle('Could not load your favorites.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('EmptyState', () => {

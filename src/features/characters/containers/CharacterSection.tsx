@@ -22,6 +22,17 @@ interface CharacterSectionProps {
   result: CharacterPageResult;
 }
 
+/**
+ * Mono header line: what this column holds. The name is only known when the selected card is on
+ * the page being shown; otherwise the id is enough (the episodes matchup shows the full name).
+ */
+function headerMeta(selectedId: number | null, result: CharacterPageResult): string {
+  if (selectedId === null) return 'Pick a character';
+  const onPage =
+    result.status === 'ready' ? result.data.items.find((character) => character.id === selectedId) : undefined;
+  return onPage ? onPage.name : `#${selectedId} selected`;
+}
+
 /** Client container: wires one character column to the URL selection and pagination. */
 export function CharacterSection({ slot, result }: CharacterSectionProps) {
   const router = useRouter();
@@ -40,7 +51,7 @@ export function CharacterSection({ slot, result }: CharacterSectionProps) {
     else select(slot, character.id);
   };
 
-  const meta = selectedId === null ? 'None selected' : `ID ${selectedId} selected`;
+  const meta = headerMeta(selectedId, result);
 
   return (
     <CharacterSectionFrame slot={slot} meta={meta}>
@@ -67,7 +78,9 @@ export function CharacterSection({ slot, result }: CharacterSectionProps) {
           />
         ) : (
           <>
+            {/* Keyed by page: a new page is a new list, so it starts scrolled to the top. */}
             <CharacterList
+              key={result.data.page}
               characters={result.data.items}
               label={`Character #${slot} options`}
               renderCard={(character) => (

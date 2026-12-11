@@ -76,7 +76,7 @@ body {
     var(--po-canvas);
   color: var(--po-ink);
   font-family: var(--po-font);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -136,6 +136,8 @@ ol {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    /* An infinite loop of near-zero frames would still flicker: play it once and stop. */
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

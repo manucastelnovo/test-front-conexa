@@ -26,6 +26,18 @@ describe('CharacterSection', () => {
     expect(screen.getByRole('region', { name: `Character #${slot}` })).toBeInTheDocument();
   });
 
+  it.each([
+    ['', 'Pick a character'],
+    ['c1=2', 'Morty Smith'],
+    ['c1=42', '#42 selected'],
+  ])('with "%s" the header says "%s"', (params, meta) => {
+    setSearchParams(params);
+    render(<CharacterSection slot={1} result={readyPage} />);
+
+    const region = screen.getByRole('region', { name: 'Character #1' });
+    expect(within(region).getByText(`01 · ${meta}`)).toBeInTheDocument();
+  });
+
   it('renders one card per character of the current page', () => {
     render(<CharacterSection slot={1} result={readyPage} />);
 
