@@ -1,0 +1,23 @@
+/* Mirrors CharacterSection's body, CharacterList's grid box and Pagination's 40px row. */
+.body {
+  container: character-column / inline-size;
+  display: grid;
+  gap: var(--po-4);
+  min-width: 0;
+}
+
+.list {
+  height: min(640px, 68vh);
+  overflow: hidden;
+  padding: var(--po-1) var(--po-2) var(--po-1) var(--po-1);
+}
+
+.pagination {
+  height: 40px;
+}
+
+@container character-column (max-width: 560px) {
+  .list {
+    height: 520px;
+  }
+}

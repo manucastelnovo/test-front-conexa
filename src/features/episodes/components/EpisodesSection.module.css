@@ -1,12 +1,14 @@
 .columns {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
   gap: var(--po-4);
-  align-items: start;
 }
 
 .column {
   display: grid;
+  /* Header on top; the list takes the rest of the fixed height and scrolls inside it. */
+  grid-template-rows: auto minmax(0, 1fr);
   min-width: 0;
   overflow: hidden;
   border: var(--po-stroke);
@@ -84,6 +86,81 @@
     center / contain no-repeat;
 }
 
+/*
+ * Status (waiting), placeholder (loading) or matchup (ready) on top, in a lead row of the same
+ * fixed height in all three states, so the columns below never move when the state changes.
+ */
+.waiting,
+.ready {
+  --episodes-lead-height: 96px;
+
+  display: grid;
+  grid-template-rows: var(--episodes-lead-height) minmax(0, 1fr);
+  gap: var(--po-4);
+  min-height: 0;
+}
+
+.waiting > :first-child {
+  gap: var(--po-1);
+  align-content: center;
+  overflow: hidden;
+  padding: var(--po-3) var(--po-5);
+}
+
+.leadPlaceholder {
+  border-radius: var(--po-r-lg);
+  background: var(--po-line);
+}
+
+@media (max-width: 560px) {
+  .waiting,
+  .ready {
+    /* The waiting hint wraps to two lines on phones. */
+    --episodes-lead-height: 112px;
+  }
+}
+
+.column[data-preview='true'] {
+  grid-template-rows: auto minmax(0, 1fr);
+  border-style: dashed;
+  background: var(--po-surface);
+}
+
+.preview {
+  display: grid;
+  align-content: start;
+  gap: var(--po-3);
+  padding: var(--po-5);
+}
+
+/* Static ghost rows (no pulse: nothing is loading, it is waiting for input). */
+.previewLine {
+  height: 12px;
+  border-radius: var(--po-r-sm);
+  background: var(--po-line);
+}
+
+.previewLine:nth-child(1) {
+  width: 82%;
+}
+.previewLine:nth-child(2) {
+  width: 64%;
+}
+.previewLine:nth-child(3) {
+  width: 74%;
+}
+.previewLine:nth-child(4) {
+  width: 52%;
+}
+
+.previewNote {
+  margin-top: var(--po-2);
+  font: 500 11px var(--po-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--po-muted);
+}
+
 .count {
   position: relative;
   z-index: 1;
@@ -105,5 +182,6 @@
 @media (max-width: 1023px) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(3, minmax(0, 1fr));
   }
 }

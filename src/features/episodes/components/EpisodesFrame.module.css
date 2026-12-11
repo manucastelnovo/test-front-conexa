@@ -1,4 +1,11 @@
+/*
+ * The body has the same fixed height in every state (waiting, loading, error, lists), sized for
+ * the fullest comparison. Changing characters never grows or shrinks the page; long lists scroll
+ * inside their column instead.
+ */
 .root {
+  --episodes-body-height: 500px;
+
   display: grid;
   gap: var(--po-4);
   min-width: 0;
@@ -7,6 +14,18 @@
 .header {
   display: grid;
   gap: var(--po-1);
+}
+
+.body {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  height: var(--episodes-body-height);
+  min-width: 0;
+}
+
+/* Waiting and error states fill the slot, with their text at the top. */
+.body > * {
+  align-content: start;
 }
 
 .meta {
@@ -21,4 +40,11 @@
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.03em;
+}
+
+/* Columns stack: three fixed 320px columns plus the gaps between them. */
+@media (max-width: 1023px) {
+  .root {
+    --episodes-body-height: calc(3 * 320px + 2 * var(--po-4));
+  }
 }

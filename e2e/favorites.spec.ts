@@ -21,6 +21,8 @@ test.describe('Favorites', () => {
     await page.goto('/');
     const favorites = await openFavorites(page);
     await expect(favorites.getByText('No favorites yet.')).toBeVisible();
+    // Measure the loaded column, not the streamed-in skeleton it replaces.
+    await expect(characterCard(page, 1, RICK)).toBeVisible();
     const label = favorites.getByRole('heading', { name: 'Favorites' });
     const columns = characterSection(page, 1);
     const before = { label: await label.boundingBox(), columns: await columns.boundingBox() };

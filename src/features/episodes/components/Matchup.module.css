@@ -1,0 +1,117 @@
+/* #1 on the left, #2 mirrored on the right, a black "vs" badge between them. */
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  /* Contenders fill the fixed lead row; their content stays centered inside. */
+  align-items: stretch;
+  gap: var(--po-3);
+  min-width: 0;
+}
+
+.contender {
+  display: flex;
+  align-items: center;
+  gap: var(--po-3);
+  min-width: 0;
+  padding: var(--po-3);
+  border: var(--po-stroke);
+  border-radius: var(--po-r-lg);
+}
+
+.contender[data-slot='1'] {
+  background: var(--po-lime);
+}
+
+.contender[data-slot='2'] {
+  flex-direction: row-reverse;
+  text-align: right;
+  background: var(--po-coral);
+}
+
+.avatar {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border: var(--po-stroke);
+  border-radius: var(--po-r-md);
+}
+
+.text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.label {
+  font: 500 10px var(--po-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--po-ink);
+}
+
+.label,
+.name,
+.meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.name {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.meta {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--po-ink);
+}
+
+.versus {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--po-ink);
+  color: var(--po-surface-2);
+  font: 600 12px var(--po-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 560px) {
+  .root {
+    gap: var(--po-2);
+  }
+
+  .contender {
+    gap: var(--po-2);
+    padding: var(--po-2);
+  }
+
+  /* "Character #N" alone fits one line; the step number is only decoration. */
+  .index {
+    display: none;
+  }
+
+  .avatar {
+    width: 48px;
+    height: 48px;
+  }
+
+  .name {
+    font-size: 15px;
+  }
+
+  .versus {
+    width: 32px;
+    height: 32px;
+    font-size: 11px;
+  }
+}

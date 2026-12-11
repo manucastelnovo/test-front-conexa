@@ -18,6 +18,25 @@
   height: 98px;
 }
 
+/* Fills its parent: one block per episode column, side by side (stacked on narrow screens). */
+.root[data-variant='column'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--po-4);
+  height: 100%;
+  align-content: stretch;
+}
+
+.root[data-variant='column'] .block {
+  border-radius: var(--po-r-lg);
+}
+
+@media (max-width: 1023px) {
+  .root[data-variant='column'] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+}
+
 .root[data-variant='row'] .block {
   height: 18px;
   border-radius: var(--po-r-sm);

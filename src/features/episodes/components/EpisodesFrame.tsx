@@ -18,7 +18,7 @@ export function EpisodesFrame({ meta, children }: EpisodesFrameProps) {
           Episodes
         </h2>
       </header>
-      {children}
+      <div className={styles.body}>{children}</div>
     </section>
   );
 }

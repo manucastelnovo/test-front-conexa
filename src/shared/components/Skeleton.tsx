@@ -5,7 +5,7 @@ interface SkeletonProps {
   label: string;
   /** Number of placeholder blocks. */
   count?: number;
-  variant?: 'card' | 'row' | 'chip';
+  variant?: 'card' | 'row' | 'chip' | 'column';
 }
 
 export function Skeleton({ label, count = 6, variant = 'card' }: SkeletonProps) {

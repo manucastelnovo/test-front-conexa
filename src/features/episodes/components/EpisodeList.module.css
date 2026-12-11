@@ -2,13 +2,14 @@
   display: grid;
   align-content: start;
   gap: 2px;
-  max-height: 420px;
+  min-height: 0;
   overflow-y: auto;
   padding: var(--po-2);
   overscroll-behavior: contain;
 }
 
 .empty {
+  align-self: start;
   margin: var(--po-2);
   padding: var(--po-5) var(--po-4);
   border: 1px dashed var(--po-muted);

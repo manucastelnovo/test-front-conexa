@@ -46,6 +46,14 @@ describe('EpisodesSection', () => {
     expect(screen.getByRole('region', { name: ONLY_2 })).toBeInTheDocument();
   });
 
+  it('shows who is being compared, #1 versus #2, above the lists', async () => {
+    render(<EpisodesSection view={await viewFor(rick.id, morty.id)} onRetry={vi.fn()} />);
+
+    const matchup = screen.getByRole('group', { name: 'Compared characters' });
+    expect(matchup).toHaveTextContent(`01 · Character #1${rick.name}`);
+    expect(matchup).toHaveTextContent(`versus02 · Character #2${morty.name}`);
+  });
+
   it('"Character #1 - Only Episodes" shows exactly episode 1', async () => {
     render(<EpisodesSection view={await viewFor(rick.id, morty.id)} onRetry={vi.fn()} />);
 

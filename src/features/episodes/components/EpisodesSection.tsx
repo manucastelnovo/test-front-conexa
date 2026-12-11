@@ -4,6 +4,7 @@ import type { Episode } from '@/shared/types';
 import type { EpisodesView, MissingSlot } from '../loaders/loadEpisodesView';
 import { EpisodeList } from './EpisodeList';
 import { EpisodesFrame } from './EpisodesFrame';
+import { Matchup } from './Matchup';
 import styles from './EpisodesSection.module.css';
 
 interface EpisodesSectionProps {
@@ -47,16 +48,65 @@ function EpisodeColumn({ title, subtitle, accent, episodes, emptyMessage }: Epis
   );
 }
 
+interface ColumnPreviewProps {
+  title: string;
+  accent: ColumnAccent;
+  note: string;
+}
+
+/** Empty shell of a column, shown while waiting so the layout is already in place. */
+function ColumnPreview({ title, accent, note }: ColumnPreviewProps) {
+  return (
+    <div className={styles.column} data-accent={accent} data-preview="true">
+      <div className={styles.columnHeader}>
+        <p className={styles.count}>Pending</p>
+        <p className={styles.columnTitle}>{title}</p>
+      </div>
+      <div className={styles.preview}>
+        <span className={styles.previewLine} />
+        <span className={styles.previewLine} />
+        <span className={styles.previewLine} />
+        <span className={styles.previewLine} />
+        <p className={styles.previewNote}>{note}</p>
+      </div>
+    </div>
+  );
+}
+
+function waitingNote(slot: MissingSlot, missing: MissingSlot[]): string {
+  return missing.includes(slot) ? `Waiting for ${SLOT_LABEL[slot]}` : `${SLOT_LABEL[slot]} ready`;
+}
+
 /** Presentational: renders the server-decided episodes state machine. */
 export function EpisodesSection({ view, onRetry }: EpisodesSectionProps) {
   if (view.status === 'missing') {
     return (
       <EpisodesFrame meta="Comparison · Waiting for selection">
-        <EmptyState
-          label={`${2 - view.missing.length} of 2 selected`}
-          message={missingMessage(view.missing)}
-          hint="The episode lists appear once Character #1 and Character #2 are both selected."
-        />
+        <div className={styles.waiting}>
+          <EmptyState
+            label={`${2 - view.missing.length} of 2 selected`}
+            message={missingMessage(view.missing)}
+            hint="The episode lists appear once Character #1 and Character #2 are both selected."
+          />
+          {/* Visual preview only: the status above already says what is missing. */}
+          <div className={styles.columns} aria-hidden="true">
+            <ColumnPreview
+              title="Character #1 - Only Episodes"
+              accent="lime"
+              note={waitingNote('c1', view.missing)}
+            />
+            <ColumnPreview
+              title="Character #1 & Character #2 - Shared Episodes"
+              accent="lilac"
+              note={view.missing.length === 2 ? 'Waiting for both' : waitingNote(view.missing[0], view.missing)}
+            />
+            <ColumnPreview
+              title="Character #2 - Only Episodes"
+              accent="coral"
+              note={waitingNote('c2', view.missing)}
+            />
+          </div>
+        </div>
       </EpisodesFrame>
     );
   }
@@ -73,28 +123,32 @@ export function EpisodesSection({ view, onRetry }: EpisodesSectionProps) {
 
   return (
     <EpisodesFrame meta={`Comparison · ${first.name} vs ${second.name}`}>
-      <div className={styles.columns}>
-        <EpisodeColumn
-          title="Character #1 - Only Episodes"
-          subtitle={first.name}
-          accent="lime"
-          episodes={view.onlyA}
-          emptyMessage={`No episodes with only ${first.name}.`}
-        />
-        <EpisodeColumn
-          title="Character #1 & Character #2 - Shared Episodes"
-          subtitle="Both"
-          accent="lilac"
-          episodes={view.shared}
-          emptyMessage="No episodes shared by both characters."
-        />
-        <EpisodeColumn
-          title="Character #2 - Only Episodes"
-          subtitle={second.name}
-          accent="coral"
-          episodes={view.onlyB}
-          emptyMessage={`No episodes with only ${second.name}.`}
-        />
+      {/* Same slot as the waiting status: who is being compared, right above the lists. */}
+      <div className={styles.ready}>
+        <Matchup first={first} second={second} />
+        <div className={styles.columns}>
+          <EpisodeColumn
+            title="Character #1 - Only Episodes"
+            subtitle={first.name}
+            accent="lime"
+            episodes={view.onlyA}
+            emptyMessage={`No episodes with only ${first.name}.`}
+          />
+          <EpisodeColumn
+            title="Character #1 & Character #2 - Shared Episodes"
+            subtitle="Both"
+            accent="lilac"
+            episodes={view.shared}
+            emptyMessage="No episodes shared by both characters."
+          />
+          <EpisodeColumn
+            title="Character #2 - Only Episodes"
+            subtitle={second.name}
+            accent="coral"
+            episodes={view.onlyB}
+            emptyMessage={`No episodes with only ${second.name}.`}
+          />
+        </div>
       </div>
     </EpisodesFrame>
   );
