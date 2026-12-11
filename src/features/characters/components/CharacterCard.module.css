@@ -127,17 +127,18 @@
   -webkit-line-clamp: 2;
   overflow: hidden;
   min-height: 2lh;
+  /* Keeps the tag clear of the favorite star in the bottom-right corner. */
+  margin-right: 28px;
   font: 500 10px/1.3 var(--po-mono);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--po-ink-2);
 }
 
-/* Sits on the image corner, above the stretched overlay, so it stays independently clickable
-   and leaves the full text column to the name. */
+/* Bottom-right corner, above the stretched overlay, so it stays independently clickable. */
 .action {
   position: absolute;
   z-index: 1;
-  top: 6px;
-  left: 6px;
+  right: 8px;
+  bottom: 8px;
 }
