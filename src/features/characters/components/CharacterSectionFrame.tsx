@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { useId, type ReactNode, type Ref } from 'react';
 import { slotAccent, type Slot } from '@/shared/types';
 import styles from './CharacterSectionFrame.module.css';
 
@@ -7,14 +7,15 @@ interface CharacterSectionFrameProps {
   /** Mono metadata shown next to the title. */
   meta: string;
   children: ReactNode;
+  ref?: Ref<HTMLElement>;
 }
 
 /** Labelled region shared by the loaded section and its Suspense fallback, so the layout never jumps. */
-export function CharacterSectionFrame({ slot, meta, children }: CharacterSectionFrameProps) {
+export function CharacterSectionFrame({ slot, meta, children, ref }: CharacterSectionFrameProps) {
   const titleId = useId();
 
   return (
-    <section className={styles.root} aria-labelledby={titleId} data-accent={slotAccent(slot)}>
+    <section ref={ref} className={styles.root} aria-labelledby={titleId} data-accent={slotAccent(slot)}>
       <header className={styles.header}>
         <p className={styles.meta}>
           <span className={styles.dot} aria-hidden="true" />

@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useEffect, useRef } from 'react';
 import {
   FavoriteButton,
   rememberCharacters,
@@ -53,8 +54,22 @@ export function CharacterSection({ slot, result }: CharacterSectionProps) {
 
   const meta = headerMeta(selectedId, result);
 
+  // Next/Previous sit below ten cards. When the column top has scrolled away, bring it back so the
+  // new page is read from its first card. The first render and a column already in view stay put.
+  const sectionRef = useRef<HTMLElement>(null);
+  const page = result.status === 'ready' ? result.data.page : null;
+  const shownPage = useRef(page);
+  useEffect(() => {
+    if (page === shownPage.current) return;
+    shownPage.current = page;
+    const section = sectionRef.current;
+    if (!section || section.getBoundingClientRect().top >= 0) return;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    section.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  }, [page]);
+
   return (
-    <CharacterSectionFrame slot={slot} meta={meta}>
+    <CharacterSectionFrame ref={sectionRef} slot={slot} meta={meta}>
       <div className={styles.body} data-pending={isPaging} aria-busy={isPaging}>
         {result.status === 'error' ? (
           <ErrorState message={result.message} onRetry={() => router.refresh()} />
@@ -78,9 +93,7 @@ export function CharacterSection({ slot, result }: CharacterSectionProps) {
           />
         ) : (
           <>
-            {/* Keyed by page: a new page is a new list, so it starts scrolled to the top. */}
             <CharacterList
-              key={result.data.page}
               characters={result.data.items}
               label={`Character #${slot} options`}
               renderCard={(character) => (

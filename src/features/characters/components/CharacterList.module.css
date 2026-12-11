@@ -1,13 +1,12 @@
+/*
+ * Ten cards at their natural height, no inner scroll: 5 rows of 2, or 10 stacked in a narrow
+ * column. The card focus ring (2px + 3px offset) fits inside the frame's padding, so the
+ * frame's `overflow: hidden` never clips it.
+ */
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--po-3);
-  max-height: min(640px, 68vh);
-  overflow-y: auto;
-  /* Room for the card focus ring (2px + 3px offset), which overflow would otherwise clip. */
-  padding: 6px var(--po-2) 6px 6px;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
 }
 
 .item {
@@ -18,6 +17,5 @@
 @container character-column (max-width: 560px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
-    max-height: 520px;
   }
 }

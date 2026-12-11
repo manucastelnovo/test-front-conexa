@@ -10,7 +10,7 @@ Pick one character in each column and see which episodes only the first appears 
 
 ## Features
 
-- Two independent, paginated character lists (**Character #1** and **Character #2**), with cards showing status and species.
+- Two independent, paginated character lists (**Character #1** and **Character #2**), 10 characters per page, with cards showing status and species.
 - Three episode sections: **Character #1 - Only Episodes**, **Character #1 & Character #2 - Shared Episodes**, **Character #2 - Only Episodes**.
 - **Validation:** the episode sections stay hidden until both characters are selected, and the message says which one is missing. The same character cannot be picked on both sides.
 - **Shareable state:** selection and pages live in the URL (`/?c1=1&c2=3&p1=1&p2=1`), so links reproduce the result and the Back button works.

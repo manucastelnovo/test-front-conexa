@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('next/navigation', () => import('@/test/mockNavigation'));
 import { push, refresh, resetNavigationMock, setSearchParams } from '@/test/mockNavigation';
 import { useFavoritesStore } from '@/features/favorites';
-import { morty, rick } from '@/test/fixtures/characters';
+import { allCharacters, morty, rick } from '@/test/fixtures/characters';
 import { holdNavigation, NavigationGate } from '@/test/navigationGate';
 import type { CharacterPageResult } from '../loaders/loadCharacterPage';
 import { CharacterSection } from './CharacterSection';
@@ -25,6 +25,20 @@ describe('CharacterSection', () => {
     render(<CharacterSection slot={slot} result={readyPage} />);
 
     expect(screen.getByRole('region', { name: `Character #${slot}` })).toBeInTheDocument();
+  });
+
+  it('lists a full page of 10 characters, with pagination below', () => {
+    render(
+      <CharacterSection
+        slot={1}
+        result={{ status: 'ready', data: { items: allCharacters.slice(0, 10), page: 1, totalPages: 3 } }}
+      />,
+    );
+
+    const list = screen.getByRole('list', { name: 'Character #1 options' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(10);
+    expect(screen.getByRole('navigation', { name: 'Character #1 pages' })).toBeInTheDocument();
+    expect(screen.getByText('Page 1 of 3')).toBeInTheDocument();
   });
 
   it.each([

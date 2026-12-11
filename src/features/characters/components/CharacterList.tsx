@@ -8,7 +8,7 @@ interface CharacterListProps {
   renderCard: (character: Character) => ReactNode;
 }
 
-/** Two-column grid of cards inside a fixed-height, internally scrolling area. */
+/** Grid of cards at their natural height: two per row, one when the column is narrow. */
 export function CharacterList({ characters, label, renderCard }: CharacterListProps) {
   return (
     <ul className={styles.grid} aria-label={label}>
