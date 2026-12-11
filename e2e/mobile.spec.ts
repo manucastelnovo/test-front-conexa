@@ -8,6 +8,9 @@ test.describe('Mobile layout', () => {
     await page.goto('/');
     const first = characterSection(page, 1);
     const second = characterSection(page, 2);
+    // boundingBox() does not auto-wait: let the streamed sections paint before measuring.
+    await expect(first).toBeVisible();
+    await expect(second).toBeVisible();
 
     const firstBox = await first.boundingBox();
     const secondBox = await second.boundingBox();
