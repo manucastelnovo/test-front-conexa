@@ -6,6 +6,7 @@ Last updated: 2026-12-11
 
 ## Sources scanned
 
+- .claude\skills
 - C:\Users\manue\.claude\skills
 
 ## Contract
@@ -26,6 +27,7 @@ Last updated: 2026-12-11
 | `go-testing` | Trigger: Go tests, go test coverage, Bubbletea teatest, golden files. Apply focused Go testing patterns. | user | `C:\Users\manue\.claude\skills\go-testing\SKILL.md` |
 | `issue-creation` | Create and triage GitHub issues from repository evidence. Trigger: issue creation, bug reports, feature requests, or issue approval. | user | `C:\Users\manue\.claude\skills\issue-creation\SKILL.md` |
 | `judgment-day` | Trigger: judgment day, dual review, adversarial review, juzgar. Run explicit blind dual review with at most two scoped fix/re-judgment rounds. | user | `C:\Users\manue\.claude\skills\judgment-day\SKILL.md` |
+| `pastel-ops-ui` | Aplica el estilo visual 'pastel ops' (crema, sidebar negro, tarjetas lima/coral/lavanda/menta, etiquetas mono) y sus componentes al crear o rediseñar páginas, dashboards o apps web. | project | `C:\Users\manue\OneDrive\Desktop\proyect-claude\test-front-conexa\.claude\skills\pastel-ops-ui\SKILL.md` |
 | `rdd-defect-workflow` | Trigger: RDD, receipt-driven development, review authority, receipt/lineage, correction/recovery, delivery gate/kill switch, bounded review defects. Guide work. | user | `C:\Users\manue\.claude\skills\rdd-defect-workflow\SKILL.md` |
 | `skill-creator` | Trigger: new skills, agent instructions, documenting AI usage patterns. Create LLM-first skills with valid frontmatter. | user | `C:\Users\manue\.claude\skills\skill-creator\SKILL.md` |
 | `skill-improver` | Trigger: improve skills, audit skills, refactor skills, skill quality. Audit and upgrade existing LLM-first skills. | user | `C:\Users\manue\.claude\skills\skill-improver\SKILL.md` |

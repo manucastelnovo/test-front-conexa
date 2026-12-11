@@ -1,8 +1,17 @@
+.shell {
+  position: relative;
+  isolation: isolate; /* keeps the backdrop's z-index: -1 above the page canvas */
+  min-height: 100vh;
+  padding: clamp(16px, 3vw, 44px);
+}
+
 .frame {
+  /* Explicitly above the backdrop (z-index -1), so tools like axe see the opaque frame on top. */
+  position: relative;
+  z-index: 0;
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - 32px);
-  margin: var(--po-4);
+  min-height: calc(100vh - 2 * clamp(16px, 3vw, 44px));
   border: 2px solid var(--po-ink);
   border-radius: var(--po-r-xl);
   background: var(--po-surface);
@@ -15,9 +24,12 @@
 }
 
 @media (max-width: 767px) {
+  .shell {
+    padding: 0;
+  }
+
   .frame {
     min-height: 100vh;
-    margin: 0;
     border: none;
     border-radius: 0;
   }

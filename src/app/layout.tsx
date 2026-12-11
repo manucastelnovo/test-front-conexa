@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Inter_Tight, JetBrains_Mono } from 'next/font/google';
-import { AppHeader } from '@/shared/components';
+import { AppBackdrop, AppHeader } from '@/shared/components';
 import './globals.css';
 import styles from './layout.module.css';
 
@@ -29,12 +29,15 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="en" className={`${interTight.variable} ${jetBrainsMono.variable}`}>
       <body>
-        <div className={styles.frame}>
+        <div className={styles.shell}>
+          <AppBackdrop />
+          <div className={styles.frame}>
           <AppHeader
             productName={PRODUCT_NAME}
             tagline="Pick one character per column to see who appears where."
           />
           <main className={styles.main}>{children}</main>
+          </div>
         </div>
       </body>
     </html>

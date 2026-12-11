@@ -1,4 +1,7 @@
 .root {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
   align-content: start;
   gap: var(--po-4);
@@ -9,6 +12,27 @@
   background:
     radial-gradient(var(--po-dot) 1px, transparent 1px) 0 0 / 16px 16px,
     var(--po-surface);
+}
+
+/* One decoration: a circle in the column's accent, cut off in the top-right corner. */
+.root::before {
+  content: '';
+  position: absolute;
+  /* Stays behind the header: it must never reach the cards. */
+  top: -62px;
+  right: -34px;
+  z-index: -1;
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+}
+
+.root[data-accent='lime']::before {
+  background: var(--po-lime);
+}
+
+.root[data-accent='coral']::before {
+  background: var(--po-coral);
 }
 
 .header {

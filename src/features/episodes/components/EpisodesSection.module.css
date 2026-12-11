@@ -23,7 +23,7 @@
   border-bottom: var(--po-stroke);
 }
 
-/* One decoration per card: a tint circle cut off in the corner. */
+/* One decoration per card, different per column: tint circle, concentric rings, wavy line. */
 .columnHeader::after {
   content: '';
   position: absolute;
@@ -45,14 +45,30 @@
   background: var(--po-lilac);
 }
 .column[data-accent='lilac'] .columnHeader::after {
-  background: var(--po-lilac-tint);
+  top: -6px;
+  right: 8px;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid rgb(17 17 17 / 0.3);
+  box-shadow:
+    0 0 0 9px var(--po-lilac),
+    0 0 0 10.5px rgb(17 17 17 / 0.3),
+    0 0 0 19px var(--po-lilac),
+    0 0 0 20.5px rgb(17 17 17 / 0.3);
 }
 
 .column[data-accent='coral'] .columnHeader {
   background: var(--po-coral);
 }
 .column[data-accent='coral'] .columnHeader::after {
+  top: 14px;
+  right: 14px;
+  width: 64px;
+  height: 22px;
+  border-radius: 0;
   background: var(--po-coral-tint);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 22'%3E%3Cpath d='M3 11c5 0 5-7 10-7s5 14 10 14 5-14 10-14 5 14 10 14 5-14 10-14 5 7 8 7' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
 }
 
 .count {

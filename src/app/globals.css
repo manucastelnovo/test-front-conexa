@@ -63,7 +63,11 @@ body {
 
 body {
   min-height: 100vh;
-  background: var(--po-canvas);
+  /* Faint square grid on the canvas around the app frame. */
+  background:
+    linear-gradient(var(--po-line) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(90deg, var(--po-line) 1px, transparent 1px) 0 0 / 56px 56px,
+    var(--po-canvas);
   color: var(--po-ink);
   font-family: var(--po-font);
   font-size: 14px;
