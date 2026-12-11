@@ -8,12 +8,14 @@ type Slot = 1 | 2;
 interface FavoritesListProps {
   characters: Character[];
   selectedIds: { c1: number | null; c2: number | null };
+  /** Selects the character on `slot`, or clears `slot` when it already holds it. */
   onUse: (slot: Slot, character: Character) => void;
   onRemove: (character: Character) => void;
 }
 
 export function FavoritesList({ characters, selectedIds, onUse, onRemove }: FavoritesListProps) {
-  const isTaken = (id: number) => id === selectedIds.c1 || id === selectedIds.c2;
+  const slotOf = (id: number): Slot | null =>
+    id === selectedIds.c1 ? 1 : id === selectedIds.c2 ? 2 : null;
 
   return (
     // biome-ignore lint/a11y/noNoninteractiveTabindex: scrolls when long, so it must be keyboard-focusable (axe scrollable-region-focusable).
@@ -24,19 +26,33 @@ export function FavoritesList({ characters, selectedIds, onUse, onRemove }: Favo
           <span className={styles.name} title={character.name}>
             {character.name}
           </span>
-          {([1, 2] as const).map((slot) => (
-            <button
-              key={slot}
-              type="button"
-              className={styles.use}
-              data-slot={slot}
-              aria-label={`Use as #${slot}`}
-              disabled={isTaken(character.id)}
-              onClick={() => onUse(slot, character)}
-            >
-              {`#${slot}`}
-            </button>
-          ))}
+          {([1, 2] as const).map((slot) => {
+            const selectedSlot = slotOf(character.id);
+            const pressed = selectedSlot === slot;
+            // Already on the other side: the same character cannot be on both.
+            const blocked = selectedSlot !== null && !pressed;
+            return (
+              <button
+                key={slot}
+                type="button"
+                className={styles.use}
+                data-slot={slot}
+                aria-label={`Use as #${slot}`}
+                aria-pressed={pressed}
+                disabled={blocked}
+                title={
+                  pressed
+                    ? `Selected as Character #${slot}`
+                    : blocked
+                      ? `Already selected as Character #${selectedSlot}`
+                      : `Use as Character #${slot}`
+                }
+                onClick={() => onUse(slot, character)}
+              >
+                {`#${slot}`}
+              </button>
+            );
+          })}
           <FavoriteButton
             characterName={character.name}
             isFavorite

@@ -19,7 +19,9 @@ Stack: Next.js 16.5 (App Router, Turbopack) · React 19 · TypeScript strict · 
 
 ## Architecture rules (short version)
 
-- `src/app/` only composes features; `page.tsx` awaits `searchParams` → `parseSelection` → one `<Suspense>` per section.
+- `src/app/` only composes features; `page.tsx` awaits `searchParams` → `parseSelection` → one `<Suspense>` per section. The episodes `<Suspense>` is keyed by `${c1}-${c2}`.
+- Default selection: a bare `/` (no params at all) redirects to `/?c1=1` (Rick Sanchez, `defaultSelectionHref`). `clear()` keeps an empty key (`?c1=`) when nothing else is left, so deselecting never re-applies the default. E2E that need an empty start use `/?c1=`.
+- Selection shows instantly through `useOptimistic` in `useSelectedCharacters`; the column pending dim has a 0.3s delay so fast navigations do not blink.
 - `src/features/{characters,episodes,selection,favorites}`: `components/` presentational (props only, no store/router/fetch), `containers/` (server: call loaders; client: URL/store/transitions), `loaders/`, `domain/` (pure), `index.ts` = public API. Cross-feature imports only through `index.ts`.
 - `src/services/`: the only code that knows the API. `CharacterRepository` interface, REST implementation, adapters, `repository.ts` composition root.
 - Repository injected **by parameter** (loaders' first arg; `useFavoriteCharacters(ids, repo?)`). No React Context for DI.
@@ -32,6 +34,8 @@ Stack: Next.js 16.5 (App Router, Turbopack) · React 19 · TypeScript strict · 
 
 - Only `--po-*` CSS variables from `src/app/globals.css` (Pastel Ops). Color = meaning: Character #1 lime, Character #2 coral, shared lilac; status Alive mint / Dead coral / unknown line.
 - Mono uppercase for metadata labels, grotesque for content. Text on pastel is always `--po-ink` (AA contrast; `--po-muted` is `#66635B` on purpose).
+- No layout shift: every state keeps the same footprint. Character cards are a fixed 98px (tag slot always rendered, selected = `outline`), the character skeleton mirrors the loaded list, the episodes body and its lead row (waiting banner / skeleton placeholder / `Matchup`) have fixed heights, and the favorites panel reserves its slot before hydration. Keep this when touching those areas.
+- Favorites list: `#1`/`#2` buttons are gray; only the slot holding the character is pressed and colored (lime/coral), the other side is disabled, and clicking the pressed slot clears it. Picking keeps the popover open (it closes with Escape, an outside click or the deck).
 - Accessibility is tested (axe in E2E): keep `aria-pressed` on cards, `<section aria-labelledby>` per section, and the exact section titles and accessible names. E2E specs depend on them; if you rename UI copy, update `e2e/` and component tests together.
 
 ## Commands
@@ -42,6 +46,8 @@ npm run lint && npm run typecheck
 npm run test:run             # unit + component (fast)
 npm run test:e2e             # Playwright, desktop + Pixel 7, builds and starts prod server
 ```
+
+Biome (VS Code extension, no `biome.json`) must report no lint errors; justified exceptions use `biome-ignore` with a reason. Do not run `npx prettier` or the Biome formatter: with no config they rewrite the code to double quotes.
 
 Before calling a change done: lint, typecheck and `test:run` green; run `test:e2e` when UI, selectors or routing changed. E2E uses the live API (Rick 1 + Summer 3 → 9 / 42 / 0).
 
@@ -55,4 +61,4 @@ Conventional commits, one per work unit. Never add `Co-Authored-By` or AI attrib
 
 ## Status (checkpoint)
 
-Phases 0–6 of the plan done: 131 unit tests, 30 E2E, CI workflow, README. Pending: Vercel deploy and filling the `<!-- CI_BADGE -->` / `<!-- DEPLOY_URL -->` placeholders in README; upcoming UI changes.
+Phases 0–6 of the plan done plus UI polish: 143 unit tests, 34 E2E (+2 skipped desktop-only/mobile-only), CI workflow, README, Vercel Speed Insights (`<SpeedInsights />` in `layout.tsx`). The swap button was removed on purpose. Pending: filling the `<!-- CI_BADGE -->` / `<!-- DEPLOY_URL -->` placeholders in README.

@@ -83,6 +83,7 @@ describe('FavoritesPanel', () => {
     await userEvent.click(within(favoriteItem('Rick Sanchez')).getByRole('button', { name: 'Use as #1' }));
 
     expect(push).toHaveBeenCalledWith('/?p1=2&c1=1', { scroll: false });
+    expect(screen.getByRole('list', { name: 'Favorite characters' })).toBeVisible();
   });
 
   it('"Use as #2" pushes c2 and is disabled for an already selected character', async () => {
@@ -95,6 +96,31 @@ describe('FavoritesPanel', () => {
     await userEvent.click(within(favoriteItem('Summer Smith')).getByRole('button', { name: 'Use as #2' }));
 
     expect(push).toHaveBeenCalledWith('/?c1=1&c2=3', { scroll: false });
+  });
+
+  it('marks only the slot that holds the character as pressed', async () => {
+    useFavoritesStore.setState({ characterIds: [1, 3] });
+    setSearchParams('c1=1');
+    render(<FavoritesPanel repository={createFakeRepository()} />);
+
+    await openDeck();
+    const rick = within(favoriteItem('Rick Sanchez'));
+    const summer = within(favoriteItem('Summer Smith'));
+    expect(rick.getByRole('button', { name: 'Use as #1' })).toHaveAttribute('aria-pressed', 'true');
+    expect(rick.getByRole('button', { name: 'Use as #2' })).toHaveAttribute('aria-pressed', 'false');
+    expect(summer.getByRole('button', { name: 'Use as #1' })).toHaveAttribute('aria-pressed', 'false');
+    expect(summer.getByRole('button', { name: 'Use as #2' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('clicking the pressed slot clears that selection', async () => {
+    useFavoritesStore.setState({ characterIds: [1] });
+    setSearchParams('c1=1&c2=3');
+    render(<FavoritesPanel repository={createFakeRepository()} />);
+
+    await openDeck();
+    await userEvent.click(within(favoriteItem('Rick Sanchez')).getByRole('button', { name: 'Use as #1' }));
+
+    expect(push).toHaveBeenCalledWith('/?c2=3', { scroll: false });
   });
 
   it('removes a favorite from the panel', async () => {

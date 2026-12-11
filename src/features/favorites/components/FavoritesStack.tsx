@@ -28,7 +28,8 @@ interface FavoritesStackProps {
 
 /**
  * Favorites as a deck of cards piled on the z axis. The deck is a toggle: it opens the full,
- * interactive list in a popover (closed with Escape, an outside click, or after picking).
+ * interactive list in a popover (closed with Escape, an outside click or the deck itself;
+ * picking a slot keeps it open so several changes can be made in a row).
  */
 export function FavoritesStack({ characters, selectedIds, onUse, onRemove }: FavoritesStackProps) {
   const [expanded, setExpanded] = useState(false);
@@ -105,10 +106,7 @@ export function FavoritesStack({ characters, selectedIds, onUse, onRemove }: Fav
         <FavoritesList
           characters={characters}
           selectedIds={selectedIds}
-          onUse={(slot, character) => {
-            onUse(slot, character);
-            setExpanded(false);
-          }}
+          onUse={onUse}
           onRemove={onRemove}
         />
       </div>

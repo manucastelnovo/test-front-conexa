@@ -22,7 +22,7 @@ export function FavoritesPanel({ repository }: FavoritesPanelProps) {
   const hydrated = useFavoritesHydrated();
   const storedIds = useFavoritesStore((state) => state.characterIds);
   const toggle = useFavoritesStore((state) => state.toggle);
-  const { selection, select } = useSelectedCharacters();
+  const { selection, select, clear } = useSelectedCharacters();
 
   // Before hydration nothing from localStorage is rendered, so server and client HTML match.
   const ids = hydrated ? storedIds : NO_IDS;
@@ -58,7 +58,9 @@ export function FavoritesPanel({ repository }: FavoritesPanelProps) {
         <FavoritesStack
           characters={newestFirst}
           selectedIds={{ c1: selection.c1, c2: selection.c2 }}
-          onUse={(slot, character) => select(slot, character.id)}
+          onUse={(slot, character) =>
+            selection[`c${slot}`] === character.id ? clear(slot) : select(slot, character.id)
+          }
           onRemove={(character) => toggle(character.id)}
         />
       )}

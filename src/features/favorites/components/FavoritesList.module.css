@@ -41,22 +41,32 @@
   width: 32px;
   height: 26px;
   border-radius: var(--po-r-pill);
-  border: var(--po-stroke);
+  border: 1.5px solid var(--po-line);
+  background: var(--po-line);
   font: 500 11px var(--po-mono);
   color: var(--po-ink);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.use[data-slot='1'] {
+.use:hover:not(:disabled) {
+  border-color: var(--po-ink);
+}
+
+/* Only the slot that holds this character takes its color. */
+.use[data-slot='1'][aria-pressed='true'] {
+  border-color: var(--po-ink);
   background: var(--po-lime);
 }
 
-.use[data-slot='2'] {
+.use[data-slot='2'][aria-pressed='true'] {
+  border-color: var(--po-ink);
   background: var(--po-coral);
 }
 
 .use:disabled {
   cursor: not-allowed;
-  border-color: var(--po-line);
+  border-style: dashed;
   background: var(--po-canvas);
   color: var(--po-muted);
 }

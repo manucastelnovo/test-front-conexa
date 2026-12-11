@@ -65,7 +65,9 @@ test.describe('Favorites', () => {
     expect(await page.evaluate(() => localStorage.getItem('rm-favorites-v1'))).toContain('3');
 
     await item.getByRole('button', { name: 'Use as #2' }).click();
-    await expect(deck).toHaveAttribute('aria-expanded', 'false');
+    // Picking keeps the list open, so several changes can be made in a row.
+    await expect(deck).toHaveAttribute('aria-expanded', 'true');
+    await expect(item.getByRole('button', { name: 'Use as #2' })).toHaveAttribute('aria-pressed', 'true');
 
     await expect(page).toHaveURL(/[?&]c2=3(&|$)/);
     await expect(characterCard(page, 2, SUMMER)).toHaveAttribute('aria-pressed', 'true');
