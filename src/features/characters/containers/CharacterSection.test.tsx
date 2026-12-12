@@ -1,6 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/navigation', () => import('@/test/mockNavigation'));
 import { push, refresh, resetNavigationMock, setSearchParams } from '@/test/mockNavigation';
@@ -156,6 +156,84 @@ describe('CharacterSection', () => {
       'true',
     );
     expect(push).not.toHaveBeenCalled();
+  });
+
+  describe('when a new page arrives', () => {
+    const scrollIntoView = vi.fn();
+    let reducedMotion = false;
+    const nextPage: CharacterPageResult = {
+      status: 'ready',
+      data: { items: [morty, rick], page: 2, totalPages: 3 },
+    };
+
+    beforeEach(() => {
+      reducedMotion = false;
+      vi.stubGlobal(
+        'matchMedia',
+        vi.fn((query: string) => ({ matches: query.includes('reduce') && reducedMotion, media: query })),
+      );
+      Element.prototype.scrollIntoView = scrollIntoView;
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+      scrollIntoView.mockReset();
+    });
+
+    /** Places the column top at `top` px from the viewport top (negative = scrolled past it). */
+    function placeColumnTop(top: number) {
+      const region = screen.getByRole('region', { name: 'Character #1' });
+      region.getBoundingClientRect = () => ({ top }) as DOMRect;
+      return region;
+    }
+
+    it('brings the column top back into view when it had scrolled away', () => {
+      const { rerender } = render(<CharacterSection slot={1} result={readyPage} />);
+      const region = placeColumnTop(-600);
+
+      rerender(<CharacterSection slot={1} result={nextPage} />);
+
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(scrollIntoView.mock.contexts[0]).toBe(region);
+      expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+    });
+
+    it('jumps without animation when the user prefers reduced motion', () => {
+      reducedMotion = true;
+      const { rerender } = render(<CharacterSection slot={1} result={readyPage} />);
+      placeColumnTop(-600);
+
+      rerender(<CharacterSection slot={1} result={nextPage} />);
+
+      expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto', block: 'start' });
+    });
+
+    it('stays put when the column top is still in view', () => {
+      const { rerender } = render(<CharacterSection slot={1} result={readyPage} />);
+      placeColumnTop(120);
+
+      rerender(<CharacterSection slot={1} result={nextPage} />);
+
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    });
+
+    it('does not scroll on the first render, even with the column top out of view', () => {
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ top: -600 } as DOMRect);
+
+      render(<CharacterSection slot={1} result={readyPage} />);
+
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    });
+
+    it('does not scroll when a new result keeps the same page', () => {
+      const { rerender } = render(<CharacterSection slot={1} result={readyPage} />);
+      placeColumnTop(-600);
+
+      rerender(<CharacterSection slot={1} result={{ ...readyPage }} />);
+
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    });
   });
 
   describe('while the navigation is in flight', () => {
