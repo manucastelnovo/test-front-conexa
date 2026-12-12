@@ -30,6 +30,11 @@ export function setSearchParams(init: string | Record<string, string> = ''): voi
   params = new URLSearchParams(init);
 }
 
+/** The query the mocked router holds now (what a server render would read). */
+export function currentSearch(): string {
+  return params.toString();
+}
+
 export function setPathname(next: string): void {
   pathname = next;
 }

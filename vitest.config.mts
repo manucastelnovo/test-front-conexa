@@ -13,13 +13,9 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/*.test.*', 'src/app/**', 'src/test/**'],
-      // A floor against regressions, not a target: behavior-first tests are the goal.
+      // Coverage is not a goal: behavior is verified by feature specs and mutation checks.
+      // Only the pure rules and API mapping keep a 100% floor (every branch there is reachable).
       thresholds: {
-        statements: 90,
-        branches: 90,
-        functions: 90,
-        lines: 90,
-        // Pure rules and API mapping: every branch is reachable, so every branch is tested.
         'src/features/*/domain/**': { 100: true, perFile: true },
         'src/services/adapters/**': { 100: true, perFile: true },
       },

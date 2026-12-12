@@ -12,33 +12,34 @@ Every test below traces back to one of these requirements:
 
 | # | Requirement | Where it is proven |
 |---|---|---|
-| R1 | Paginated character list, shown in two sections: **Character #1** and **Character #2** | Pagination, CharacterSection, E2E |
-| R2 | Each character is a **Card** showing its **status** and **species** | CharacterCard |
-| R3 | **Character #1 - Only Episodes**: episodes where only character #1 appears | `splitEpisodes`, EpisodesSection, E2E |
-| R4 | **Character #1 & #2 - Shared Episodes**: episodes where both appear | `splitEpisodes`, EpisodesSection, E2E |
-| R5 | **Character #2 - Only Episodes**: episodes where only character #2 appears | `splitEpisodes`, EpisodesSection, E2E |
-| R6 | **Validation**: the episode sections are not shown until characters #1 **and** #2 are selected | EpisodesSection, loader, E2E |
-| R7 | Extras (favorites, URL state, UI states) must work too, not just exist | Store, FavoriteButton, `useSelectedCharacters`, E2E |
+| R1 | Paginated character list, shown in two sections: **Character #1** and **Character #2** | `specs/character-list`, `specs/selection`, E2E |
+| R2 | Each character is a **Card** showing its **status** and **species** | `specs/character-card`, `toCharacter` |
+| R3 | **Character #1 - Only Episodes**: episodes where only character #1 appears | `splitEpisodes`, `specs/episode-comparison`, E2E |
+| R4 | **Character #1 & #2 - Shared Episodes**: episodes where both appear | `splitEpisodes`, `specs/episode-comparison`, E2E |
+| R5 | **Character #2 - Only Episodes**: episodes where only character #2 appears | `splitEpisodes`, `specs/episode-comparison`, E2E |
+| R6 | **Validation**: the episode sections are not shown until characters #1 **and** #2 are selected | `specs/episodes-validation`, E2E |
+| R7 | Extras (favorites, URL state, sharing, section jump) must work too, not just exist | `specs/favorites`, `specs/sharing`, `specs/section-jump`, E2E |
 
 ---
 
 ## 2. The test pyramid for this app
 
 ```
-            ┌───────────┐
-            │    E2E    │   Playwright: a few full user flows on the real page
-            ├───────────┤
-            │Integration│   RTL: containers + fake repository
-            ├───────────┤
-            │   Unit    │   Vitest: domain, adapters, store, presentational
-            └───────────┘
+            ┌───────────────┐
+            │      E2E      │   Playwright: a few full user flows on the real page
+            ├───────────────┤
+            │ Feature specs │   RTL: real loaders + real client UI over the fake repository
+            ├───────────────┤
+            │ Border units  │   Vitest: pure rules, API adapters, repository
+            └───────────────┘
 ```
+
+The suite is organized **by functionality** (what a user does), not by technical layer: there is no test per hook, component or loader. A feature spec exercises the loader, the containers, the presentational components, the hooks and the stores together, the way the page wires them, and asserts what is on screen (and the pushed URL when the URL is the outcome).
 
 | Layer | Tool | Tests what | Speed |
 |---|---|---|---|
-| Unit | Vitest | `splitEpisodes`, adapters, repository, favorites store | ms |
-| Component | Vitest + React Testing Library + user-event | Presentational components and client containers | ms |
-| Server loaders | Vitest | The functions `page.tsx` calls, with a fake repository | ms |
+| Border units | Vitest | `splitEpisodes`, `parseSelection`, `defaultSelection`, adapters, repository (the only place that stubs `fetch`) | ms |
+| Feature specs (`src/specs/`) | Vitest + React Testing Library + user-event | One file per functionality: the home page assembled by `renderHome` (real loaders over the fake repository, real client containers) | ms |
 | E2E | Playwright | The real page in a real browser: selection, gating, the three lists | seconds |
 
 ### Why E2E is mandatory here
@@ -46,9 +47,9 @@ Every test below traces back to one of these requirements:
 `page.tsx` is an **async Server Component** (see `rendering-strategies.md` §3). React Testing Library cannot render async Server Components: neither Vitest nor Jest supports them. The Next.js docs recommend E2E tests for them.
 
 So the work is split:
-- **Logic** that the Server Component uses (loaders, `splitEpisodes`) → unit tests.
-- **UI pieces** it composes (presentational components and client components) → RTL.
-- **The page assembled as a whole** → Playwright.
+- **Pure rules and API mapping** (`splitEpisodes`, `parseSelection`, adapters, repository) → border unit tests.
+- **What `page.tsx` does, minus the server component itself** → feature specs: `src/test/renderHome.tsx` parses the URL, runs the real loaders with the fake repository and renders the real client containers in the page's layout (episodes keyed by the pair, section anchors). `serverRender()` / `followNavigation()` re-run the loaders after a navigation, like the server does.
+- **The page assembled as a whole, in a real browser** → Playwright.
 
 Without E2E, nothing proves that the pieces are wired together correctly.
 
@@ -134,6 +135,9 @@ src/test/
     dtos.ts              # raw API responses, for adapter/repository tests
   fakeRepository.ts      # in-memory CharacterRepository
   mockNavigation.ts      # next/navigation mock (section 4.3)
+  navigationGate.tsx     # keeps a navigation in flight (NavigationGate + holdNavigation)
+  renderHome.tsx         # feature-spec harness: real loaders + real client UI (renderHome, resetHome)
+src/specs/               # one feature spec per functionality (section 5)
 e2e/
   episodes.spec.ts
   selection.spec.ts
@@ -197,172 +201,92 @@ vi.mock('next/navigation', () => ({
 
 ## 5. Test catalog
 
-Each line is one `it(...)`. The name describes the behavior, in English, from the user's or caller's point of view.
+Each line is one `it(...)`, named after what the user sees. Related assertions are folded into one test instead of one test per assertion.
 
-### 5.1 `splitEpisodes` — the core rule (R3, R4, R5)
+### 5.1 Border units (kept as unit tests)
 
-`src/features/episodes/domain/splitEpisodes.test.ts`
+- `src/features/episodes/domain/splitEpisodes.test.ts`: examples for every overlap shape, deduplication, sorting, and a **property check** (`onlyA ∪ shared ∪ onlyB = A ∪ B`, never intersecting).
+- `src/features/selection/domain/parseSelection.test.ts` and `defaultSelection.test.ts`: URL validation and the default entry.
+- `src/services/adapters/toCharacter.test.ts`, `toEpisode.test.ts`: API mapping (unknown statuses become `unknown`, episode ids from URLs).
+- `src/services/rickAndMortyRepository.test.ts`: page mapping (app page of 10 → half an API page of 20), batch requests, single-item responses, errors, cache policy. The only file that stubs `fetch`.
 
-- [ ] splits partial overlap into onlyA, shared and onlyB
-- [ ] returns everything as shared when both characters have the same episodes
-- [ ] returns empty shared when the characters never meet
-- [ ] handles an empty list on one side
-- [ ] handles both lists empty
-- [ ] returns all episodes as shared and none as "only" when the same character is on both sides
-- [ ] ignores duplicated ids in the input
-- [ ] keeps the results sorted by episode id (stable output for the UI)
-- [ ] **property check**: for random inputs, `onlyA ∪ shared ∪ onlyB` equals `A ∪ B`, and the three sets never intersect
+### 5.2 Feature specs (`src/specs/`)
 
-The last test proves the rule as a whole, not only the examples someone thought of.
+Every spec mocks `next/navigation` with `@/test/mockNavigation`, calls `resetHome()` in `beforeEach` (navigation mock, favorites store and favorites cache) and renders the page with `renderHome('<query>', { repository?, gate?, jump? })`.
 
-```ts
-it('splits partial overlap into onlyA, shared and onlyB', () => {
-  expect(splitEpisodes([1, 2, 3], [2, 3, 4])).toEqual({
-    onlyA: [1],
-    shared: [2, 3],
-    onlyB: [4],
-  });
-});
-```
+**`character-list.test.tsx`: Paginated character list: Character #1 and Character #2**
+- shows each column with 10 cards and its page count, Previous disabled on the first page
+- Next and Previous change only their own column and keep the selection
+- disables Next on the last page, which holds the remaining cards
+- shows the empty state and a way back to the first page for an out-of-range page
+- shows the API error with a Retry that reloads the page data
+- marks only the paging column busy until the new page arrives
+- after a page change: brings the column top back into view when it had scrolled away, and not on first render; jumps without animation under reduced motion; stays put when the column top is still in view
 
-### 5.2 Adapters (`toCharacter`, `toEpisode`)
+**`character-card.test.tsx`: Character card: status and species**
+- shows the name with its status and species, whatever the status
+- shows a status the API does not document as unknown (through `toCharacter`)
+- can be picked with the keyboard
 
-`src/services/adapters/*.test.ts`
+**`selection.test.tsx`: Selecting Character #1 and Character #2**
+- a bare entry opens with Rick Sanchez as Character #1 (`proxy` redirect, then the page)
+- a click selects a character and a second click deselects it, without bringing Rick back (`?c1=`)
+- a pick keeps the rest of the URL, and a pick on another page is named by its id
+- the same character cannot be on both sides (disabled card, "Already selected as Character #N")
+- the selection itself refuses a character already on the other side, behind the disabled card (the one hook-level check: no click can reach this guard)
+- a pick shows at once in both columns, without dimming either one
+- a pick goes back to the URL selection if the navigation never lands
+- quick picks in both columns add up into one URL
+- invalid URL params fall back to a usable page instead of breaking it
 
-- [ ] maps a raw character DTO to the domain `Character`
-- [ ] extracts episode ids from the episode URLs (`.../episode/28` → `28`)
-- [ ] keeps `status: 'unknown'` as a valid status (not empty, not `undefined`)
-- [ ] maps a raw episode DTO, including the code (`S01E01`) and the air date
-- [ ] never leaks raw API fields into the domain object
+**`episodes-validation.test.tsx`: Validation: episodes are shown only with Character #1 and Character #2 selected**
+- with nothing selected, asks for both characters and requests no episodes (spies on the fake repository)
+- with only one selected, says which one is missing and requests no episodes (both sides)
+- treats the same character on both sides as Character #2 missing
+- shows the episode lists as soon as the missing character is picked
 
-### 5.3 Repository
+**`episode-comparison.test.tsx`: Episode comparison: Character #1 only, shared, Character #2 only**
+- lists exactly the episodes of each section, with its count, for Rick and Morty (scoped with `within(region)`)
+- shows who is being compared, #1 versus #2
+- shows the empty message of a section with no episodes (three pairs, one per section)
+- follows the URL order: swapping the characters swaps the "only" sections
+- shows the loading state instead of the old result while the pair changes, then the new one (a page change keeps the result)
+- brings the result back if the new pair never lands
+- shows the request failure with a Retry that reloads the comparison
+- offers "Clear selection" for a character that does not exist, which removes it from the URL
 
-`src/services/rickAndMortyRepository.test.ts`. Here, and only here, stub `fetch` (`vi.stubGlobal('fetch', ...)`): the repository is the one place that knows HTTP.
+**`favorites.test.tsx`: Favorites (beyond the brief)**
+- the star adds and removes a favorite without selecting the character
+- keeps the favorites after a reload (`rm-favorites-v1`, store rehydrated, details resolved again)
+- lists the newest first, and a favorite can be used as Character #1 or #2 (pressed slot, other side disabled, pressed slot clears, Escape closes)
+- removes a favorite from the deck
+- shows a load failure with a Retry that tries again
+- renders nothing from localStorage before hydration, only a placeholder
 
-- [ ] maps app page N (10 characters) to half of API page `ceil(N/2)` (20 characters) and returns a domain `Paginated<Character>`
-- [ ] counts `totalPages` from `info.count` in pages of 10; returns the partial last page, and an empty page for a half past the end
-- [ ] returns an empty page with the real total for a page out of range (API 404)
-- [ ] fetches several characters in **one** request: `/character/1,3`
-- [ ] fetches several episodes in **one** request: `/episode/1,2,3`
-- [ ] handles the single-item case for characters and episodes (the API returns an object, not an array)
-- [ ] does not call the API when the id list is empty
-- [ ] throws a descriptive error on a non-OK response (404 / 500)
-- [ ] sets an explicit cache policy (`next: { revalidate }`) on every call
+**`sharing.test.tsx`: Sharing a matchup (beyond the brief)**
+- offers Copy link only once both characters are loaded
+- copies the current URL and announces it
+- says "Copy failed" when the clipboard rejects the copy / when there is no clipboard
+- names the pair in the link preview and points to its own image (`loadMatchupMetadata`, `matchupImagePath`)
+- falls back to the generic preview card when #2 is missing / both sides are the same / a character does not exist / the API fails
 
-### 5.4 `CharacterCard` (R2)
+**`section-jump.test.tsx`: Mobile section jump (beyond the brief)**
+- cycles Character #2 → Episodes → Character #1, scrolling there and focusing the section title (and keeps its target in a gap between sections)
+- jumps without animation when the user prefers reduced motion
 
-- [ ] shows the character name, image (with `alt` text), **status** and **species**
-- [ ] shows a status badge that differs for Alive, Dead and unknown (assert on text or `data-status`, not on CSS classes)
-- [ ] calls `onSelect` with the character when clicked
-- [ ] can be selected with the keyboard (Tab + Enter/Space)
-- [ ] reflects the selected state with `aria-pressed="true"`
-- [ ] is disabled and explains why when the character is already selected on the other side
+Dropped on purpose: purely visual assertions (deck layer tones), internal mechanics (observer disconnect on unmount, the store without `window`, stale-response races) and wrapper-only components (`AppHeader`, `PageIntro`).
 
-```tsx
-it('calls onSelect when the user clicks the card', async () => {
-  const onSelect = vi.fn();
-  render(<CharacterCard character={rick} selected={false} onSelect={onSelect} />);
+### 5.3 Mutation checks
 
-  await userEvent.click(screen.getByRole('button', { name: /rick sanchez/i }));
+Before trusting the suite, production code was broken on purpose and at least one spec had to fail:
 
-  expect(onSelect).toHaveBeenCalledWith(rick);
-});
-```
-
-### 5.5 `Pagination` (R1)
-
-- [ ] shows the current page and the total ("Page 2 of 42")
-- [ ] calls `onPageChange(page + 1)` on Next and `onPageChange(page - 1)` on Previous
-- [ ] disables Previous on the first page and Next on the last page
-- [ ] each section paginates independently (changing #1 does not change #2)
-
-### 5.6 `CharacterSection` (client container, R1) and `loadCharacterPage`
-
-`CharacterSection` receives the loader result as a prop (`LoadResult<Paginated<Character>>`), so every state is tested by passing a different prop. The skeleton itself is the Suspense fallback and is proven by E2E, not here.
-
-- [ ] renders the title "Character #1" / "Character #2"
-- [ ] renders one card per character of the current page
-- [ ] selecting a card pushes `?c1=<id>` and **keeps** the other params (`c2`, `p1`, `p2`)
-- [ ] going to the next page pushes `?p1=2` without losing the selection
-- [ ] with `status: 'error'`, shows the message and a **Retry** button that calls `router.refresh()`
-- [ ] with an empty page, shows the empty state
-
-**Loader** (`loadCharacterPage(repository, page)`):
-- [ ] returns `status: 'ready'` with the requested page
-- [ ] returns `status: 'error'` (does not throw) when the repository fails
-
-### 5.7 `EpisodesSection` and the loader (R3–R6, the heart of the challenge)
-
-Test the server loader (the function `page.tsx` calls) and the presentational output separately.
-
-**Loader** (`loadEpisodesView(repository, c1, c2)`):
-- [ ] returns `{ status: 'missing', missing: ['c1', 'c2'] }` when no character is selected
-- [ ] returns `missing: ['c2']` when only #1 is selected, and the other way around
-- [ ] **does not call** `getEpisodesByIds` until both characters are selected (spy on the fake repository)
-- [ ] resolves both characters with one `getCharactersByIds` call (they may not be on the current page)
-- [ ] requests the union of both characters' episodes in a single call
-- [ ] returns `status: 'ready'` with the three lists split correctly for rick + morty
-- [ ] returns `status: 'error'` (does not throw) when the repository fails
-
-**Component**:
-- [ ] does not show any episode list when a character is missing, and the empty state says **which** one ("Select a character in Character #2")
-- [ ] shows the three sections with their exact titles when both are selected
-- [ ] "Character #1 - Only Episodes" shows exactly episode 1
-- [ ] "Character #1 & Character #2 - Shared Episodes" shows exactly episodes 2 and 3
-- [ ] "Character #2 - Only Episodes" shows exactly episode 4
-- [ ] shows a per-section empty state when a list is empty (rick + birdperson → no shared episodes)
-- [ ] each episode item shows its name, code and air date
-
-Scope the assertions to each section with `within`, otherwise an episode in the wrong list still passes:
-
-```tsx
-const shared = screen.getByRole('region', { name: /shared episodes/i });
-expect(within(shared).getAllByRole('listitem')).toHaveLength(2);
-expect(within(shared).getByText(/S01E02/)).toBeInTheDocument();
-```
-
-(Each section needs `<section aria-labelledby=...>` for `getByRole('region')` to work. That is also an accessibility win.)
-
-### 5.8 `parseSelection` and `useSelectedCharacters` (URL state)
-
-**`parseSelection`** (pure, used by `page.tsx` and the hook):
-- [ ] reads `c1`, `c2`, `p1`, `p2` from the search params
-- [ ] ignores invalid values (`?c1=abc`, `?c1=-3`, `?c1=0`) instead of crashing
-- [ ] falls back to page 1 when `p1`/`p2` is missing or invalid
-
-**`useSelectedCharacters`**:
-- [ ] `select(1, id)` writes `c1` and keeps the rest of the params
-- [ ] prevents selecting the same character on both sides
-
-### 5.9 Favorites (R7)
-
-**Store** (`useFavoritesStore`). Reset the state in `beforeEach`, otherwise tests leak into each other:
-
-```ts
-beforeEach(() => useFavoritesStore.setState({ characterIds: [] }));
-```
-
-- [ ] `toggle` adds an id that is not a favorite yet
-- [ ] `toggle` removes an id that is already a favorite
-- [ ] `isFavorite` reflects the current state
-- [ ] persists to localStorage under the key `rm-favorites-v1`
-- [ ] `migrate` turns an older persisted schema into the current one
-
-**`FavoriteButton`**:
-- [ ] click calls `onToggle`
-- [ ] `aria-pressed` and the accessible name ("Add Rick Sanchez to favorites" / "Remove ...") reflect the state
-
-**`FavoritesPanel`** (rendered with the fake repository passed to `useFavoriteCharacters`):
-- [ ] lists the favorite characters, resolved from their stored IDs
-- [ ] "Use as Character #1" pushes `?c1=<id>`
-- [ ] renders nothing from localStorage before hydration (no hydration mismatch)
-
-### 5.10 Shared UI states
-
-- [ ] `ErrorState` calls `onRetry` when Retry is clicked
-- [ ] `EmptyState` renders the message it receives
-
----
+| Mutation | Caught by |
+|---|---|
+| `splitEpisodes`: onlyB also includes the shared episodes | `episode-comparison` (4 tests) |
+| `useSelectedCharacters.select` accepts the same character on both sides | `selection` (guard test) |
+| `loadEpisodesView` requests episodes with only one character | `episodes-validation`, `episode-comparison`, `selection` |
+| The pagination scroll effect skips the visibility check | `character-list` ("stays put when the column top is still in view") |
+| Favorites no longer persist on toggle | `favorites` ("keeps the favorites after a reload") |
 
 ## 6. E2E with Playwright (the real page)
 
@@ -458,12 +382,12 @@ test('shows the three episode lists only after both characters are selected', as
 
 ## 8. Coverage
 
-Coverage is a signal, not a target. Reference thresholds:
+Coverage is not a goal: behavior is verified by the feature specs and the mutation checks above. `vitest.config.mts` has no global threshold; only the pure rules and the API mapping keep a 100% per-file floor (`src/features/*/domain/**`, `src/services/adapters/**`), because every branch there is reachable and cheap to prove. The coverage report is still produced (`npm run test:coverage`) as information.
 
-| Area | Minimum |
+| Area | Floor |
 |---|---|
-| `features/*/domain`, `services/adapters` | 100% branches |
-| `features/*/components`, `features/*/containers`, stores | 80% |
+| `features/*/domain`, `services/adapters` | 100% per file (enforced) |
+| Everything else | None: proven by feature specs and E2E |
 | `app/` (Server Components) | Not measured: covered by E2E |
 
 A file with high coverage but no assertions about behavior still fails the golden rule.
@@ -490,8 +414,8 @@ Build the suites in the priority order of `design-patterns.md` §12: unit and co
 
 - [ ] Every requirement R1–R7 has at least one test that fails if it breaks
 - [ ] `splitEpisodes` is covered by examples **and** the property check
-- [ ] The R6 validation is proven at three levels: loader, component, E2E
-- [ ] Component tests use the fake repository, and only the repository tests stub `fetch`
+- [ ] The R6 validation is proven by a feature spec (screen + no episode request) and by E2E
+- [ ] Feature specs use the fake repository, and only the repository tests stub `fetch`
 - [ ] E2E runs against a production build, on desktop and mobile
 - [ ] No snapshots, no fixed waits, no tests that depend on order
 - [ ] CI is green and the README shows the badge and how to run each suite

@@ -58,7 +58,7 @@ Before calling a change done: lint, typecheck and `test:run` green; run `test:e2
 
 ## Testing rules
 
-Behavior-first (`getByRole`, `userEvent`, `within(section)`), no snapshots, no fixed waits. Mock `next/navigation` with `vi.mock('next/navigation', () => import('@/test/mockNavigation'))` and call `resetNavigationMock()` in `beforeEach`. Only repository tests stub `fetch`; everything else uses `createFakeRepository()` from `src/test/fakeRepository.ts`. Reset the favorites store in `beforeEach`. To observe a navigation in flight, render with `wrapper: NavigationGate`, call `holdNavigation()` and interact through `await act(() => userEvent...)` (`src/test/navigationGate.tsx`).
+Tests are organized by functionality: feature specs in `src/specs/` render the page with `renderHome()` (`src/test/renderHome.tsx`: real loaders over the fake repository + real client containers); only pure rules, adapters and the repository keep unit tests. Behavior-first (`getByRole`, `userEvent`, `within(section)`), no snapshots, no fixed waits. Mock `next/navigation` with `vi.mock('next/navigation', () => import('@/test/mockNavigation'))` and call `resetNavigationMock()` in `beforeEach`. Only repository tests stub `fetch`; everything else uses `createFakeRepository()` from `src/test/fakeRepository.ts`. Reset the favorites store in `beforeEach`. To observe a navigation in flight, render with `wrapper: NavigationGate`, call `holdNavigation()` and interact through `await act(() => userEvent...)` (`src/test/navigationGate.tsx`).
 
 ## Git
 
@@ -66,4 +66,4 @@ Conventional commits, one per work unit. Never add `Co-Authored-By` or AI attrib
 
 ## Status (checkpoint)
 
-Plan phases 0–6, UI polish and the audit plan (branch `refactor`) done: 220 unit tests (coverage ~97% lines, thresholds 90% global / 100% domain and adapters), 38 E2E passed + 6 skipped (desktop-only/mobile-only), CI workflow, README (CI badge, live demo https://test-front-conexa.vercel.app, "Beyond the brief"), Vercel Speed Insights (`<SpeedInsights />` in `layout.tsx`). The swap button was removed on purpose. Pending: a `docs/screenshot.png` captured from the deployed app (placeholder comment in README).
+Plan phases 0–6, UI polish and the audit plan (branch `refactor`) done: 118 unit tests (53 feature specs in `src/specs/`, one file per functionality, plus 65 border unit tests for domain, adapters and repository; coverage is information only, ~95% lines: no global threshold, only a 100% per-file floor for domain and adapters; mutation-checked), 38 E2E passed + 6 skipped (desktop-only/mobile-only), CI workflow, README (CI badge, live demo https://test-front-conexa.vercel.app, "Beyond the brief"), Vercel Speed Insights (`<SpeedInsights />` in `layout.tsx`). The swap button was removed on purpose. Pending: a `docs/screenshot.png` captured from the deployed app (placeholder comment in README).

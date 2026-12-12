@@ -45,8 +45,8 @@ npm run dev          # http://localhost:3000
 | `npm run build && npm run start` | Production build and server |
 | `npm run lint` / `npm run typecheck` | ESLint / TypeScript (`tsc --noEmit`) |
 | `npm test` | Vitest in watch mode |
-| `npm run test:run` | Unit and component tests (Vitest + React Testing Library) |
-| `npm run test:coverage` | Same, with coverage and thresholds (90% global, 100% for domain rules and API adapters) |
+| `npm run test:run` | Feature specs and unit tests (Vitest + React Testing Library) |
+| `npm run test:coverage` | Same, with a coverage report (informative; only domain rules and API adapters keep a 100% floor) |
 | `npm run test:e2e` | Playwright E2E on desktop and mobile, against a production build (run `npx playwright install chromium` once) |
 | `npm run test:all` | Unit + E2E |
 
@@ -92,7 +92,7 @@ src/
 | **Swap button removed on purpose** | A "swap #1 and #2" control between the columns was removed on purpose: each side is changed by picking a card in its own column, one predictable way to edit the selection. |
 | **Decorative preview while waiting** | Before both characters are picked, the three columns show a grey skeleton with a "Waiting for…" note, hidden from assistive tech: it reserves the space (no layout shift) and the status text above already says what is missing. |
 | **Metadata and OG image read only the characters** | `generateMetadata` and `/og` reuse the page's cached character request and count from episode ids, so link previews never fetch episodes. |
-| **Testing pyramid** | Unit tests for the rule, adapters, repository and loaders; component tests from the user's point of view; Playwright for the assembled page (async Server Components can't be rendered by RTL). |
+| **Tests organized by functionality** | One feature spec per user-facing functionality (`src/specs/`): the real loaders over an in-memory repository feed the real UI, and the specs assert what is on screen and the URL; unit tests only for the pure rule, the API adapters and the repository; Playwright for the assembled page (async Server Components can't be rendered by RTL). Mutation-checked: breaking the core behaviors makes specs fail. |
 
 The detailed reasoning lives in the guides this project was built from:
 
