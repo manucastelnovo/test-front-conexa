@@ -27,7 +27,7 @@ describe('Validation: episodes are shown only with Character #1 and Character #2
   it('with nothing selected, asks for both characters and requests no episodes', async () => {
     const { repository, getEpisodesByIds, getCharactersByIds } = watchedRepository();
 
-    await renderHome('c1=', { repository });
+    await renderHome('', { repository });
 
     expect(episodes().getByRole('status')).toHaveTextContent('0 of 2 selected');
     expect(episodes().getByText('Select a character in Character #1 and Character #2')).toBeInTheDocument();

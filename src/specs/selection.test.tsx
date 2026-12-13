@@ -1,12 +1,10 @@
 import { act, renderHook, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/navigation', () => import('@/test/mockNavigation'));
 import { push, setSearchParams } from '@/test/mockNavigation';
 import { useSelectedCharacters } from '@/features/selection';
-import { proxy } from '@/proxy';
 import { holdNavigation } from '@/test/navigationGate';
 import { renderHome, resetHome } from '@/test/renderHome';
 
@@ -15,27 +13,18 @@ const card = (slot: 1 | 2, name: string) => column(slot).getByRole('button', { n
 const busy = (slot: 1 | 2) =>
   screen.getByRole('region', { name: `Character #${slot}` }).querySelector('[aria-busy="true"]') !== null;
 
-function openUrl(url: string) {
-  return proxy(new NextRequest(new URL(url, 'http://localhost:3000')));
-}
-
 beforeEach(() => resetHome());
 
 describe('Selecting Character #1 and Character #2', () => {
-  it('a bare entry opens with Rick Sanchez as Character #1', async () => {
-    const response = openUrl('/');
-    expect(response.status).toBe(307);
-    const location = new URL(response.headers.get('location') ?? '');
-    expect(location.search).toBe('?c1=1');
+  it('a bare entry opens with nothing selected', async () => {
+    await renderHome();
 
-    await renderHome(location.search.slice(1));
-
-    expect(card(1, 'Rick Sanchez')).toHaveAttribute('aria-pressed', 'true');
-    expect(column(1).getByText('01 · Rick Sanchez')).toBeInTheDocument();
+    expect(card(1, 'Rick Sanchez')).toHaveAttribute('aria-pressed', 'false');
+    expect(column(1).getByText('01 · Pick a character')).toBeInTheDocument();
     expect(column(2).getByText('02 · Pick a character')).toBeInTheDocument();
   });
 
-  it('a click selects a character and a second click deselects it, without bringing Rick back', async () => {
+  it('a click selects a character and a second click deselects it, back to a bare URL', async () => {
     const home = await renderHome('c1=1');
 
     await userEvent.click(card(1, 'Morty Smith'));
@@ -46,9 +35,7 @@ describe('Selecting Character #1 and Character #2', () => {
     expect(column(1).getByText('01 · Morty Smith')).toBeInTheDocument();
 
     await userEvent.click(card(1, 'Morty Smith'));
-    expect(push).toHaveBeenLastCalledWith('/?c1=', { scroll: false });
-    // The emptied URL still has a param, so the entry redirect leaves it alone.
-    expect(openUrl('/?c1=').headers.get('location')).toBeNull();
+    expect(push).toHaveBeenLastCalledWith('/', { scroll: false });
     await home.followNavigation();
 
     expect(column(1).getByText('01 · Pick a character')).toBeInTheDocument();

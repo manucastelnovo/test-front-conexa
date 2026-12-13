@@ -78,7 +78,7 @@ describe('Paginated character list: Character #1 and Character #2', () => {
 
   it('shows the API error with a Retry that reloads the page data', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    await renderHome('c1=', {
+    await renderHome('', {
       repository: createFakeRepository({ getCharacters: () => Promise.reject(new Error('API 500')) }),
     });
 

@@ -14,6 +14,8 @@ interface CharacterCardProps {
   disabledReason?: string;
   /** Extra action rendered next to (never inside) the select button, e.g. a favorite toggle. */
   action?: ReactNode;
+  /** First-visit tour: this is the suggested pick (role tint, pulsing ring, "Click to select" in the tag slot). */
+  hint?: boolean;
 }
 
 export function CharacterCard({
@@ -23,11 +25,18 @@ export function CharacterCard({
   accent = 'first',
   disabledReason,
   action,
+  hint = false,
 }: CharacterCardProps) {
   const id = useId();
   const metaId = `${id}-meta`;
   const reasonId = `${id}-reason`;
+  const hintId = `${id}-hint`;
   const disabled = Boolean(disabledReason);
+  // The tour only suggests a card that can be picked and is not picked yet.
+  const showHint = hint && !disabled && !selected;
+  const describedBy = [metaId, disabled ? reasonId : null, showHint ? hintId : null]
+    .filter(Boolean)
+    .join(' ');
 
   // "Stretched button" card: the button holds only the name (its accessible name matches its
   // visible label, WCAG 2.5.3) and its ::after overlay makes the whole card clickable.
@@ -37,6 +46,7 @@ export function CharacterCard({
       data-accent={accent}
       data-selected={selected}
       data-disabled={disabled}
+      data-hint={showHint}
     >
       {/* Decorative: the name is already the button's label right next to it. */}
       <Image
@@ -51,7 +61,7 @@ export function CharacterCard({
           type="button"
           className={styles.select}
           aria-pressed={selected}
-          aria-describedby={disabled ? `${metaId} ${reasonId}` : metaId}
+          aria-describedby={describedBy}
           disabled={disabled}
           onClick={() => onSelect(character)}
         >
@@ -67,6 +77,18 @@ export function CharacterCard({
         {/* Always rendered: the slot keeps its space, so selecting never reflows the card. */}
         <span id={disabled ? reasonId : undefined} className={styles.tag}>
           {disabledReason ?? (selected ? 'Selected' : null)}
+          {showHint ? (
+            <>
+              {/* Same look as "Selected". Visual cue only: the button's name stays the character name. */}
+              <span aria-hidden="true">
+                <span className={styles.hintPointer}>Click to select</span>
+                <span className={styles.hintTouch}>Tap to select</span>
+              </span>
+              <span id={hintId} className="visually-hidden">
+                Suggested pick to start the comparison
+              </span>
+            </>
+          ) : null}
         </span>
       </div>
       {action ? <div className={styles.action}>{action}</div> : null}

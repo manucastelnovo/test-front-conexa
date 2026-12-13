@@ -36,7 +36,7 @@ test.describe('Favorites', () => {
   });
 
   test('persists a favorite across reloads and uses it as Character #2', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?c1=1');
     await expect(characterCard(page, 1, RICK)).toHaveAttribute('aria-pressed', 'true');
 
     const star = characterSection(page, 1).getByRole('button', {

@@ -31,7 +31,7 @@ beforeEach(() => resetHome());
 
 describe('Favorites (beyond the brief)', () => {
   it('the star adds and removes a favorite without selecting the character', async () => {
-    await renderHome('c1=');
+    await renderHome();
 
     await userEvent.click(await firstColumn().findByRole('button', { name: 'Add Rick Sanchez to favorites' }));
 
@@ -49,7 +49,7 @@ describe('Favorites (beyond the brief)', () => {
   });
 
   it('keeps the favorites after a reload', async () => {
-    const first = await renderHome('c1=');
+    const first = await renderHome();
     await userEvent.click(await firstColumn().findByRole('button', { name: 'Add Rick Sanchez to favorites' }));
     await userEvent.click(firstColumn().getByRole('button', { name: 'Add Summer Smith to favorites' }));
     first.unmount();
@@ -60,7 +60,7 @@ describe('Favorites (beyond the brief)', () => {
     localStorage.setItem(STORAGE_KEY, saved);
     resetCharacterCache();
     await act(() => useFavoritesStore.persist.rehydrate());
-    await renderHome('c1=');
+    await renderHome();
 
     expect(await firstColumn().findByRole('button', { name: 'Remove Rick Sanchez from favorites' })).toBeInTheDocument();
     await openDeck();
@@ -90,7 +90,7 @@ describe('Favorites (beyond the brief)', () => {
     expect(screen.getByRole('list', { name: 'Favorite characters' })).toBeVisible();
 
     await userEvent.click(rickAs(1));
-    expect(push).toHaveBeenLastCalledWith('/?c1=', { scroll: false });
+    expect(push).toHaveBeenLastCalledWith('/', { scroll: false });
 
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('list', { name: 'Favorite characters' })).not.toBeInTheDocument();
@@ -99,7 +99,7 @@ describe('Favorites (beyond the brief)', () => {
 
   it('removes a favorite from the deck', async () => {
     useFavoritesStore.setState({ characterIds: [1] });
-    await renderHome('c1=');
+    await renderHome();
 
     await openDeck();
     await userEvent.click(favoritesList().getByRole('button', { name: 'Remove Rick Sanchez from favorites' }));
@@ -117,7 +117,7 @@ describe('Favorites (beyond the brief)', () => {
       .fn<(ids: number[]) => Promise<Character[]>>()
       .mockRejectedValueOnce(new Error('API 500'))
       .mockResolvedValueOnce([rick]);
-    await renderHome('c1=', { repository: createFakeRepository({ getCharactersByIds }) });
+    await renderHome('', { repository: createFakeRepository({ getCharactersByIds }) });
 
     expect(await favoritesRegion().findByRole('alert')).toHaveTextContent('Could not load your favorites.');
     await userEvent.click(favoritesRegion().getByRole('button', { name: 'Retry' }));

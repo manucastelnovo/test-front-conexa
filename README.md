@@ -25,7 +25,7 @@ Pick one character in each column and see which episodes only the first appears 
 - **Favorites deck:** a stacked card that opens into a list with `#1` / `#2` shortcuts, persisted per browser.
 - **Copy link + Open Graph preview:** the URL is the whole state, so "Copy link" shares the exact comparison, and `/og?c1&c2` renders a 1200×630 preview with both avatars and the three counts (a generic branded card for anything else, never an error).
 - **Optimistic selection:** a clicked card is selected instantly (`useOptimistic`) while the server renders the new comparison.
-- **A sensible start:** a bare `/` opens with Rick Sanchez as Character #1; clearing him never brings him back.
+- **First-visit tour:** nothing is preselected; a tinted card labeled "Click to select" suggests a pick in Character #1, then in Character #2, and the page scrolls to the comparison (on phones it also brings Character #2 into view). It runs once per browser and never on a shared link.
 - **Zero layout shift:** every state (waiting, loading, error, loaded) keeps the same footprint; CLS is 0 in Lighthouse.
 - **Section jump on phones:** a floating button always points to the next section (Character #2 → Episodes → back to Character #1), so stacked layouts never need long scrolls.
 - **Vercel Speed Insights** for real-user Web Vitals, and **CI** (lint, typecheck, unit with coverage thresholds, E2E) on every push.
@@ -62,13 +62,13 @@ No variables are required. Optional:
 
 ```
 src/
-  proxy.ts        redirects a bare `/` to the default selection (`/?c1=1`)
   app/            page.tsx reads the URL and composes the features (no logic); og/route.tsx renders link previews
   features/
     characters/   cards, list, pagination, server loader
     episodes/     splitEpisodes (pure rule), loaders, the three sections
     selection/    URL state: parseSelection + useSelectedCharacters
     favorites/    Zustand store (persisted), panel, favorite button
+    onboarding/   first-visit tour: tourStep (pure rule), persisted store, TourGuide
   services/       REST repository + adapters (the only code that knows the API)
   shared/         UI states, status badge, types
 ```
@@ -86,7 +86,7 @@ src/
 | **Zustand only for favorites** | Favorites are a per-browser preference that survives reloads and is not part of the URL. The store keeps IDs only; details come from the repository. |
 | **Dependency injection by parameter** | Loaders receive the repository as an argument, so tests use an in-memory fake instead of mocking `fetch`. |
 | **Container / presentational split** | Presentational components take props only, so they are tested without mocks. |
-| **Default selection in `src/proxy.ts`** | A bare `/` is redirected to `/?c1=1` before anything renders, so the page renders once, already with Rick selected. Any param (even an empty `?c1=`) passes through, so deselecting never re-applies the default. |
+| **A guided first visit instead of a default selection** | Preselecting Rick hid how the page works. The tour shows the two picks instead: its step is a pure function of the URL selection, only "done" is persisted (Zustand, like favorites), and it reacts to the optimistic selection so the scroll happens on the click. |
 | **Retry once on 429 / 5xx** | Rate limiting and server errors are usually transient, so the repository retries them once with a short backoff; 404 and other client errors are answered at once (an unknown character offers "Clear selection" instead of a useless Retry). |
 | **API base URL from an env var** | `RICK_AND_MORTY_API_URL` points server requests to a mirror or a mock without touching code; the public URL is the default. |
 | **Swap button removed on purpose** | A "swap #1 and #2" control between the columns was removed on purpose: each side is changed by picking a card in its own column, one predictable way to edit the selection. |

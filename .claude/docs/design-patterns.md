@@ -4,7 +4,7 @@ Mandatory architecture and design-pattern rules for this project. Every componen
 
 Companion docs: [`rendering-strategies.md`](./rendering-strategies.md) (where data is fetched and why) and [`testing-strategy.md`](./testing-strategy.md) (how it is proven). The three files describe **one** approach: server-rendered page, data loaded by server loaders, interaction in small client components.
 
-> Golden rule: use a pattern only when it solves a real problem here. No Redux, no Singleton/Factory "just to have patterns". Zustand is allowed ONLY for user-owned client state (favorites — section 8), never for navigable state. Over-engineering lowers the Code Quality score.
+> Golden rule: use a pattern only when it solves a real problem here. No Redux, no Singleton/Factory "just to have patterns". Zustand is allowed ONLY for user-owned client state (favorites — section 8, and whether the first-visit tour is done), never for navigable state. Over-engineering lowers the Code Quality score.
 
 ---
 
@@ -16,7 +16,7 @@ Companion docs: [`rendering-strategies.md`](./rendering-strategies.md) (where da
 | API | REST (`https://rickandmortyapi.com/api`) | Batch endpoints (`/character/1,2`, `/episode/1,2,3`) solve every need in one request each; GraphQL adds a client for no gain |
 | Caching | `fetch` with `next: { revalidate }` | Works with or without `cacheComponents`; `cacheComponents` / `"use cache"` stays **off** (see `rendering-strategies.md` §3) |
 | Styling | CSS Modules + the Pastel Ops tokens ([`pastel-ops-ui` skill](../skills/pastel-ops-ui/SKILL.md)) | Zero runtime, tokens as CSS variables |
-| Client state | URL (selection, pages) + Zustand (favorites only) | Section 7 and 8 |
+| Client state | URL (selection, pages) + Zustand (favorites, tour done) | Section 7 and 8 |
 
 ---
 
@@ -47,6 +47,12 @@ src/
     selection/
       hooks/                 # useSelectedCharacters (URL state)
       domain/                # parseSelection (pure: searchParams → valid ids/pages)
+      index.ts
+    onboarding/
+      domain/                # tourStep, hintTargetId (pure)
+      store/                 # useOnboardingStore (Zustand + persist, `completed` only)
+      hooks/                 # useTourHint (does this column suggest a card?)
+      containers/            # TourGuide (client, no UI: scrolls after each pick)
       index.ts
     favorites/
       store/                 # useFavoritesStore (Zustand + persist)
@@ -215,6 +221,7 @@ type EpisodesView =
 | Selected characters, pagination | URL (section 7) |
 | Server data (characters, episodes) | Repository + loaders (sections 2 and 4) |
 | Favorites | Zustand + `persist` (localStorage) |
+| First-visit tour done | Zustand + `persist` (`rm-onboarding-v1`, a boolean; the step itself is derived from the URL selection) |
 
 Never duplicate server data inside the store: it keeps **IDs only**, and `useFavoriteCharacters` resolves details through the repository (`/character/1,2,3`, one request).
 

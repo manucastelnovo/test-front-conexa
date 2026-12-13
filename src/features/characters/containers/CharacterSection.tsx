@@ -8,6 +8,7 @@ import {
   useFavoritesHydrated,
   useFavoritesStore,
 } from '@/features/favorites';
+import { hintTargetId, useTourHint } from '@/features/onboarding';
 import { useSelectedCharacters } from '@/features/selection';
 import { EmptyState, ErrorState } from '@/shared/components';
 import { slotAccent, slotKey, type Character, type Slot } from '@/shared/types';
@@ -46,6 +47,15 @@ export function CharacterSection({ slot, result }: CharacterSectionProps) {
   const selectedId = selection[slotKey(slot)];
   const otherId = selection[slotKey(otherSlot)];
   const accent = slotAccent(slot);
+  // First-visit tour: while it waits for this column, its first selectable card is suggested.
+  const hinting = useTourHint(slot);
+  const hintId =
+    hinting && result.status === 'ready'
+      ? hintTargetId(
+          result.data.items.map((character) => character.id),
+          otherId,
+        )
+      : null;
 
   const handleSelect = (character: Character) => {
     if (character.id === selectedId) clear(slot);
@@ -105,6 +115,7 @@ export function CharacterSection({ slot, result }: CharacterSectionProps) {
                     character.id === otherId ? `Already selected as Character #${otherSlot}` : undefined
                   }
                   onSelect={handleSelect}
+                  hint={character.id === hintId}
                   action={
                     <FavoriteButton
                       characterName={character.name}
