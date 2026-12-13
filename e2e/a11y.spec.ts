@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { expectRickAndSummerEpisodes } from './helpers';
+import { expectRickAndSummerEpisodes } from './support/helpers';
 
 const BLOCKING_IMPACTS = new Set(['serious', 'critical']);
 
@@ -19,7 +19,9 @@ async function blockingViolations(page: import('@playwright/test').Page) {
 test.describe('Accessibility', () => {
   test('the initial page has no serious or critical axe violations', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByText('Select a character in Character #2', { exact: true })).toBeVisible();
+    await expect(
+      page.getByText('Select a character in Character #1 and Character #2'),
+    ).toBeVisible();
 
     expect(await blockingViolations(page)).toEqual([]);
   });

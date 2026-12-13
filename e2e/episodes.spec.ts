@@ -5,11 +5,11 @@ import {
   episodeRegions,
   expectRickAndSummerEpisodes,
   selectCharacter,
-} from './helpers';
+} from './support/helpers';
 
 test.describe('Episode comparison', () => {
   test('hides every episode list until both characters are selected', async ({ page }) => {
-    await page.goto('/?c1=');
+    await page.goto('/');
 
     await expect(
       page.getByText('Select a character in Character #1 and Character #2'),
@@ -21,7 +21,7 @@ test.describe('Episode comparison', () => {
   });
 
   test('keeps the lists hidden when only Character #1 is selected', async ({ page }) => {
-    await page.goto('/?c1=');
+    await page.goto('/');
 
     await selectCharacter(page, 1, RICK, 1);
 
@@ -30,7 +30,7 @@ test.describe('Episode comparison', () => {
   });
 
   test('shows 9 / 42 / 0 episodes for Rick and Summer, with the empty message', async ({ page }) => {
-    await page.goto('/?c1=');
+    await page.goto('/');
 
     await selectCharacter(page, 1, RICK, 1);
     await selectCharacter(page, 2, SUMMER, 3);

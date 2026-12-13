@@ -2,11 +2,11 @@ import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('next/navigation', () => import('@/test/mockNavigation'));
-import { push, refresh } from '@/test/mockNavigation';
-import { createFakeRepository } from '@/test/fakeRepository';
-import { holdNavigation } from '@/test/navigationGate';
-import { renderHome, resetHome } from '@/test/renderHome';
+vi.mock('next/navigation', () => import('@testing/mockNavigation'));
+import { push, refresh } from '@testing/mockNavigation';
+import { createFakeRepository } from '@testing/fakeRepository';
+import { holdNavigation } from '@testing/navigationGate';
+import { renderHome, resetHome } from '@testing/renderHome';
 
 const ONLY_1 = 'Character #1 - Only Episodes';
 const SHARED = 'Character #1 & Character #2 - Shared Episodes';

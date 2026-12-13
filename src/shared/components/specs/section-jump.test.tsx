@@ -2,9 +2,9 @@ import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('next/navigation', () => import('@/test/mockNavigation'));
+vi.mock('next/navigation', () => import('@testing/mockNavigation'));
 import { SECTION_IDS } from '@/shared/constants/sections';
-import { renderHome, resetHome } from '@/test/renderHome';
+import { renderHome, resetHome } from '@testing/renderHome';
 
 type Entry = Pick<IntersectionObserverEntry, 'target' | 'isIntersecting'>;
 type Callback = (entries: Entry[]) => void;

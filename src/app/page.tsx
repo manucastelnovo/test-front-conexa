@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { CharacterColumn, CharacterSectionSkeleton } from '@/features/characters';
 import { EpisodesColumn, EpisodesSectionSkeleton, getMatchupMetadata } from '@/features/episodes';
 import { FavoritesPanel } from '@/features/favorites';
+import { TourGuide } from '@/features/onboarding';
 import { FlightDivider, PageIntro, SectionJumpButton } from '@/shared/components';
 import { PRODUCT_NAME, PRODUCT_TAGLINE } from '@/shared/constants/brand';
 import { JUMP_SECTIONS, SECTION_IDS } from '@/shared/constants/sections';
@@ -23,8 +24,8 @@ export async function generateMetadata({ searchParams }: HomeProps): Promise<Met
 }
 
 /**
- * SSR: the URL (`c1`, `c2`, `p1`, `p2`) decides what every section renders. A bare `/` never
- * reaches this page: `src/proxy.ts` redirects it to the default selection first.
+ * SSR: the URL (`c1`, `c2`, `p1`, `p2`) decides what every section renders. A bare `/` starts
+ * with nothing selected; the first-visit tour (`TourGuide`) guides the two picks.
  */
 export default async function Home({ searchParams }: HomeProps) {
   const params = await searchParams;
@@ -69,6 +70,10 @@ export default async function Home({ searchParams }: HomeProps) {
 
       {/* Rendered once, outside the keyed boundary, so a new pair never remounts it. */}
       <SectionJumpButton sections={JUMP_SECTIONS} />
+      {/* First-visit tour: renders nothing, scrolls after each pick. Reads the URL: client-only. */}
+      <Suspense fallback={null}>
+        <TourGuide />
+      </Suspense>
     </div>
   );
 }

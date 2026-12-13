@@ -2,10 +2,10 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('next/navigation', () => import('@/test/mockNavigation'));
-import { push } from '@/test/mockNavigation';
-import { createFakeRepository } from '@/test/fakeRepository';
-import { renderHome, resetHome } from '@/test/renderHome';
+vi.mock('next/navigation', () => import('@testing/mockNavigation'));
+import { push } from '@testing/mockNavigation';
+import { createFakeRepository } from '@testing/fakeRepository';
+import { renderHome, resetHome } from '@testing/renderHome';
 
 const EPISODE_LISTS = /only episodes|shared episodes/i;
 
@@ -27,7 +27,7 @@ describe('Validation: episodes are shown only with Character #1 and Character #2
   it('with nothing selected, asks for both characters and requests no episodes', async () => {
     const { repository, getEpisodesByIds, getCharactersByIds } = watchedRepository();
 
-    await renderHome('c1=', { repository });
+    await renderHome('', { repository });
 
     expect(episodes().getByRole('status')).toHaveTextContent('0 of 2 selected');
     expect(episodes().getByText('Select a character in Character #1 and Character #2')).toBeInTheDocument();

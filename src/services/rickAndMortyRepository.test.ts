@@ -6,7 +6,7 @@ import {
   mortyDto,
   pilotDto,
   rickDto,
-} from '@/test/fixtures/dtos';
+} from '@/services/fixtures/dtos';
 import { createRickAndMortyRepository, ONE_DAY } from './rickAndMortyRepository';
 
 const API = 'https://rickandmortyapi.com/api';

@@ -5,8 +5,8 @@ import { vi } from 'vitest';
  *
  * Usage in a test file:
  *
- *   vi.mock('next/navigation', () => import('@/test/mockNavigation'));
- *   import { push, refresh, setSearchParams, resetNavigationMock } from '@/test/mockNavigation';
+ *   vi.mock('next/navigation', () => import('@testing/mockNavigation'));
+ *   import { push, refresh, setSearchParams, resetNavigationMock } from '@testing/mockNavigation';
  *
  *   beforeEach(() => resetNavigationMock());
  *   setSearchParams('c1=1&p1=2');            // URL the component reads

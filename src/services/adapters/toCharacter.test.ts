@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCharacterDto, rickDto } from '@/test/fixtures/dtos';
+import { buildCharacterDto, rickDto } from '@/services/fixtures/dtos';
 import { toCharacter } from './toCharacter';
 
 describe('toCharacter', () => {

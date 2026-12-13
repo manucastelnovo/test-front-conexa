@@ -2,12 +2,12 @@ import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('next/navigation', () => import('@/test/mockNavigation'));
-import { push } from '@/test/mockNavigation';
+vi.mock('next/navigation', () => import('@testing/mockNavigation'));
+import { push } from '@testing/mockNavigation';
 import { toCharacter } from '@/services/adapters/toCharacter';
-import { createFakeRepository } from '@/test/fakeRepository';
-import { buildCharacterDto } from '@/test/fixtures/dtos';
-import { renderHome, resetHome } from '@/test/renderHome';
+import { createFakeRepository } from '@testing/fakeRepository';
+import { buildCharacterDto } from '@/services/fixtures/dtos';
+import { renderHome, resetHome } from '@testing/renderHome';
 
 const firstColumn = () => within(screen.getByRole('region', { name: 'Character #1' }));
 
@@ -15,7 +15,7 @@ beforeEach(() => resetHome());
 
 describe('Character card: status and species', () => {
   it('shows the name with its status and species, whatever the status', async () => {
-    await renderHome('c1=');
+    await renderHome();
 
     expect(firstColumn().getByRole('button', { name: 'Rick Sanchez' })).toHaveAccessibleDescription('Alive - Human');
     expect(firstColumn().getByRole('button', { name: 'Birdperson' })).toHaveAccessibleDescription('Dead - Alien');
@@ -32,13 +32,13 @@ describe('Character card: status and species', () => {
       getCharacters: async (page) => ({ items: [zombie], page, totalPages: 1 }),
     });
 
-    await renderHome('c1=', { repository });
+    await renderHome('', { repository });
 
     expect(firstColumn().getByRole('button', { name: 'Zombie Rick' })).toHaveAccessibleDescription('Unknown - Human');
   });
 
   it('can be picked with the keyboard', async () => {
-    await renderHome('c1=');
+    await renderHome();
 
     const card = firstColumn().getByRole('button', { name: 'Morty Smith' });
     act(() => card.focus());

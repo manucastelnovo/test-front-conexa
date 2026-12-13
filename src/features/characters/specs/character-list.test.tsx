@@ -2,11 +2,11 @@ import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('next/navigation', () => import('@/test/mockNavigation'));
-import { push, refresh } from '@/test/mockNavigation';
-import { createFakeRepository } from '@/test/fakeRepository';
-import { holdNavigation } from '@/test/navigationGate';
-import { renderHome, resetHome } from '@/test/renderHome';
+vi.mock('next/navigation', () => import('@testing/mockNavigation'));
+import { push, refresh } from '@testing/mockNavigation';
+import { createFakeRepository } from '@testing/fakeRepository';
+import { holdNavigation } from '@testing/navigationGate';
+import { renderHome, resetHome } from '@testing/renderHome';
 
 const column = (slot: 1 | 2) => screen.getByRole('region', { name: `Character #${slot}` });
 const cardsIn = (slot: 1 | 2) =>
@@ -78,7 +78,7 @@ describe('Paginated character list: Character #1 and Character #2', () => {
 
   it('shows the API error with a Retry that reloads the page data', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    await renderHome('c1=', {
+    await renderHome('', {
       repository: createFakeRepository({ getCharacters: () => Promise.reject(new Error('API 500')) }),
     });
 

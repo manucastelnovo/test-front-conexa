@@ -5,6 +5,7 @@ import { EpisodesPanel } from '@/features/episodes/containers/EpisodesPanel';
 import { loadEpisodesView, type EpisodesView } from '@/features/episodes/loaders/loadEpisodesView';
 import { FavoritesPanel, useFavoritesStore } from '@/features/favorites';
 import { resetCharacterCache } from '@/features/favorites/store/favoriteCharacterCache';
+import { TourGuide, useOnboardingStore } from '@/features/onboarding';
 import { parseSelection } from '@/features/selection';
 import type { CharacterRepository } from '@/services';
 import { SectionJumpButton } from '@/shared/components';
@@ -19,11 +20,11 @@ import { NavigationGate } from './navigationGate';
  * `page.tsx` cannot be rendered by React Testing Library, so this does what it does: parse the
  * URL, run the REAL loaders (over the fake repository) and hand their results to the real client
  * containers, in the same layout (favorites deck, Character #1, Character #2, episodes keyed by
- * the pair, the section anchors). `serverRender()` re-runs the loaders for the current URL, which
+ * the pair, the section anchors, the tour guide). `serverRender()` re-runs the loaders for the current URL, which
  * is what Next does once a navigation lands.
  *
  * Specs must mock `next/navigation` themselves (`vi.mock` is hoisted per test file):
- *   vi.mock('next/navigation', () => import('@/test/mockNavigation'));
+ *   vi.mock('next/navigation', () => import('@testing/mockNavigation'));
  */
 
 interface HomeData {
@@ -65,6 +66,7 @@ function Home({ data, repository, jump }: HomeProps) {
         <EpisodesPanel key={`${data.c1}-${data.c2}`} view={data.episodes} />
       </div>
       {jump ? <SectionJumpButton sections={JUMP_SECTIONS} /> : null}
+      <TourGuide />
     </>
   );
 }
@@ -106,9 +108,18 @@ export async function renderHome(search = '', options: RenderHomeOptions = {}) {
   return { ...view, repository, serverRender, followNavigation };
 }
 
-/** Clean slate for every spec: no URL, no recorded navigation, no favorites. */
+/**
+ * Clean slate for every spec: no URL, no recorded navigation, no favorites, and the first-visit
+ * tour already done (only `specs/onboarding` turns it back on, with `startTour()`).
+ */
 export function resetHome(): void {
   resetNavigationMock();
   resetCharacterCache();
   useFavoritesStore.setState({ characterIds: [] });
+  useOnboardingStore.setState({ completed: true });
+}
+
+/** A first visit: the tour has not been completed yet. */
+export function startTour(): void {
+  useOnboardingStore.setState({ completed: false });
 }

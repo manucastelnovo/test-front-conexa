@@ -147,3 +147,65 @@
   right: 8px;
   bottom: 8px;
 }
+
+/* First-visit tour: the suggested pick. A see-through tint of the column's role color, a soft
+   pulsing ring (box-shadow: no layout space) and "Click to select" in the tag slot, styled like
+   "Selected".
+   The card itself never moves, so the click target stays still under the pointer. */
+.root[data-hint='true'][data-accent='first'] {
+  background: color-mix(in srgb, var(--po-first-tint) 35%, var(--po-surface-2));
+  animation: hint-ring-first 2.4s ease-out infinite;
+}
+
+.root[data-hint='true'][data-accent='second'] {
+  background: color-mix(in srgb, var(--po-second-tint) 35%, var(--po-surface-2));
+  animation: hint-ring-second 2.4s ease-out infinite;
+}
+
+@keyframes hint-ring-first {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--po-first-tint) 80%, transparent);
+  }
+  60%,
+  100% {
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--po-first-tint) 0%, transparent);
+  }
+}
+
+@keyframes hint-ring-second {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--po-second-tint) 80%, transparent);
+  }
+  60%,
+  100% {
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--po-second-tint) 0%, transparent);
+  }
+}
+
+/* "Click" for a mouse, "Tap" on touch screens. */
+.hintTouch {
+  display: none;
+}
+
+@media (hover: none) {
+  .hintPointer {
+    display: none;
+  }
+
+  .hintTouch {
+    display: inline;
+  }
+}
+
+/* The user is already there: hovering or focusing the card holds the motion still. */
+.root[data-hint='true']:hover,
+.root[data-hint='true']:focus-within {
+  animation-play-state: paused;
+}
+
+/* Tint and label stay; the motion goes. */
+@media (prefers-reduced-motion: reduce) {
+  .root[data-hint='true'] {
+    animation: none;
+  }
+}

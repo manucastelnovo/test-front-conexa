@@ -38,8 +38,8 @@ The suite is organized **by functionality** (what a user does), not by technical
 
 | Layer | Tool | Tests what | Speed |
 |---|---|---|---|
-| Border units | Vitest | `splitEpisodes`, `parseSelection`, `defaultSelection`, adapters, repository (the only place that stubs `fetch`) | ms |
-| Feature specs (`src/specs/`) | Vitest + React Testing Library + user-event | One file per functionality: the home page assembled by `renderHome` (real loaders over the fake repository, real client containers) | ms |
+| Border units | Vitest | `splitEpisodes`, `parseSelection`, `tourStep`, adapters, repository (the only place that stubs `fetch`) | ms |
+| Feature specs (`src/features/*/specs/`) | Vitest + React Testing Library + user-event | One file per functionality: the home page assembled by `renderHome` (real loaders over the fake repository, real client containers) | ms |
 | E2E | Playwright | The real page in a real browser: selection, gating, the three lists | seconds |
 
 ### Why E2E is mandatory here
@@ -48,7 +48,7 @@ The suite is organized **by functionality** (what a user does), not by technical
 
 So the work is split:
 - **Pure rules and API mapping** (`splitEpisodes`, `parseSelection`, adapters, repository) → border unit tests.
-- **What `page.tsx` does, minus the server component itself** → feature specs: `src/test/renderHome.tsx` parses the URL, runs the real loaders with the fake repository and renders the real client containers in the page's layout (episodes keyed by the pair, section anchors). `serverRender()` / `followNavigation()` re-run the loaders after a navigation, like the server does.
+- **What `page.tsx` does, minus the server component itself** → feature specs: `testing/renderHome.tsx` parses the URL, runs the real loaders with the fake repository and renders the real client containers in the page's layout (episodes keyed by the pair, section anchors). `serverRender()` / `followNavigation()` re-run the loaders after a navigation, like the server does.
 - **The page assembled as a whole, in a real browser** → Playwright.
 
 Without E2E, nothing proves that the pieces are wired together correctly.
@@ -90,7 +90,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.test.*', 'src/app/**', 'src/test/**'],
+      exclude: ['src/**/*.test.*', 'src/app/**', 'src/services/fixtures/**'],
     },
   },
 });
@@ -128,20 +128,24 @@ afterEach(() => {
 ## 4. Test infrastructure (write once, reuse everywhere)
 
 ```
-src/test/
+testing/                 # repo root, outside src/: shared harness used by every feature spec, owned by none (alias @testing/*)
   fixtures/
     characters.ts        # domain Character objects (Rick, Morty, Summer...)
     episodes.ts          # domain Episode objects
-    dtos.ts              # raw API responses, for adapter/repository tests
   fakeRepository.ts      # in-memory CharacterRepository
   mockNavigation.ts      # next/navigation mock (section 4.3)
   navigationGate.tsx     # keeps a navigation in flight (NavigationGate + holdNavigation)
   renderHome.tsx         # feature-spec harness: real loaders + real client UI (renderHome, resetHome)
-src/specs/               # one feature spec per functionality (section 5)
-e2e/
-  episodes.spec.ts
+src/services/fixtures/
+  dtos.ts                # raw API responses, for adapter/repository tests
+src/features/<feature>/specs/   # the feature specs of that feature (section 5)
+src/shared/components/specs/    # specs of shared leaves (section jump)
+e2e/                     # Playwright, one file per user journey
+  support/helpers.ts     # shared selectors and steps
   selection.spec.ts
+  episodes.spec.ts
   favorites.spec.ts
+  ...
 ```
 
 ### 4.1 Fixtures with intentional overlaps
@@ -149,7 +153,7 @@ e2e/
 Design the episode lists so every section has known content:
 
 ```ts
-// src/test/fixtures/characters.ts
+// testing/fixtures/characters.ts
 export const rick = buildCharacter({ id: 1, name: 'Rick Sanchez', status: 'Alive', species: 'Human', episodeIds: [1, 2, 3] });
 export const morty = buildCharacter({ id: 2, name: 'Morty Smith', status: 'Alive', species: 'Human', episodeIds: [2, 3, 4] });
 export const birdperson = buildCharacter({ id: 47, name: 'Birdperson', status: 'Dead', species: 'Alien', episodeIds: [9] });
@@ -164,7 +168,7 @@ export const birdperson = buildCharacter({ id: 47, name: 'Birdperson', status: '
 The repository is injected **by parameter** (`design-patterns.md` §6): loaders receive it as their first argument, and `useFavoriteCharacters` as an optional one. There is no Provider and no `renderWithProviders`.
 
 ```ts
-// src/test/fakeRepository.ts
+// testing/fakeRepository.ts
 export function createFakeRepository(overrides: Partial<CharacterRepository> = {}): CharacterRepository {
   return {
     // 25 fake characters in pages of CHARACTERS_PAGE_SIZE (10): two full pages and a partial one.
@@ -206,13 +210,14 @@ Each line is one `it(...)`, named after what the user sees. Related assertions a
 ### 5.1 Border units (kept as unit tests)
 
 - `src/features/episodes/domain/splitEpisodes.test.ts`: examples for every overlap shape, deduplication, sorting, and a **property check** (`onlyA ∪ shared ∪ onlyB = A ∪ B`, never intersecting).
-- `src/features/selection/domain/parseSelection.test.ts` and `defaultSelection.test.ts`: URL validation and the default entry.
+- `src/features/selection/domain/parseSelection.test.ts`: URL validation.
+- `src/features/onboarding/domain/tourStep.test.ts`: tour step from the selection, forward/backward steps, the suggested card of a column.
 - `src/services/adapters/toCharacter.test.ts`, `toEpisode.test.ts`: API mapping (unknown statuses become `unknown`, episode ids from URLs).
 - `src/services/rickAndMortyRepository.test.ts`: page mapping (app page of 10 → half an API page of 20), batch requests, single-item responses, errors, cache policy. The only file that stubs `fetch`.
 
-### 5.2 Feature specs (`src/specs/`)
+### 5.2 Feature specs (`src/features/*/specs/`)
 
-Every spec mocks `next/navigation` with `@/test/mockNavigation`, calls `resetHome()` in `beforeEach` (navigation mock, favorites store and favorites cache) and renders the page with `renderHome('<query>', { repository?, gate?, jump? })`.
+Every spec mocks `next/navigation` with `@testing/mockNavigation`, calls `resetHome()` in `beforeEach` (navigation mock, favorites store and cache, and the tour marked completed) and renders the page with `renderHome('<query>', { repository?, gate?, jump? })`.
 
 **`character-list.test.tsx`: Paginated character list: Character #1 and Character #2**
 - shows each column with 10 cards and its page count, Previous disabled on the first page
@@ -229,8 +234,8 @@ Every spec mocks `next/navigation` with `@/test/mockNavigation`, calls `resetHom
 - can be picked with the keyboard
 
 **`selection.test.tsx`: Selecting Character #1 and Character #2**
-- a bare entry opens with Rick Sanchez as Character #1 (`proxy` redirect, then the page)
-- a click selects a character and a second click deselects it, without bringing Rick back (`?c1=`)
+- a bare entry opens with nothing selected
+- a click selects a character and a second click deselects it, back to a bare `/`
 - a pick keeps the rest of the URL, and a pick on another page is named by its id
 - the same character cannot be on both sides (disabled card, "Already selected as Character #N")
 - the selection itself refuses a character already on the other side, behind the disabled card (the one hook-level check: no click can reach this guard)
@@ -273,6 +278,15 @@ Every spec mocks `next/navigation` with `@/test/mockNavigation`, calls `resetHom
 **`section-jump.test.tsx`: Mobile section jump (beyond the brief)**
 - cycles Character #2 → Episodes → Character #1, scrolling there and focusing the section title (and keeps its target in a gap between sections)
 - jumps without animation when the user prefers reduced motion
+
+**`onboarding.test.tsx`: First-visit tour (beyond the brief)**
+- suggests Rick Sanchez in Character #1 on a first visit, and only there (visible label, accessible description, name unchanged)
+- moves the hint to the first card Character #2 can take, then scrolls to the episodes on the click and ends for good (`rm-onboarding-v1`)
+- moves the hint back without scrolling when Character #1 is deselected
+- on a stacked layout, brings Character #2 into view after picking Character #1, without moving focus
+- scrolls without animation under reduced motion
+- a shared link with a full pair never shows the hint or scrolls, and ends the tour
+- no hint once the tour was completed
 
 Dropped on purpose: purely visual assertions (deck layer tones), internal mechanics (observer disconnect on unmount, the store without `window`, stale-response races) and wrapper-only components (`AppHeader`, `PageIntro`).
 
@@ -335,6 +349,7 @@ Rick + Summer covers a non-empty "only" list, a non-empty shared list, and an em
 - [ ] the browser Back button restores the previous selection
 - [ ] **Favorites**: mark a favorite, reload, and it is still there; use it as Character #2
 - [ ] **Mobile**: the sections stack and the flow works the same
+- [ ] **First-visit tour**: hint on Rick, then on Morty in #2, then the Episodes heading is in the viewport (on mobile, Character #2 after the first pick); no hint after a reload
 - [ ] **Accessibility**: `@axe-core/playwright` reports no serious violations on the main page
 
 ```ts

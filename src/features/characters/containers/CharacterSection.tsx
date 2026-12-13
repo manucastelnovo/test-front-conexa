@@ -8,6 +8,7 @@ import {
   useFavoritesHydrated,
   useFavoritesStore,
 } from '@/features/favorites';
+import { hintTargetId, useTourHint } from '@/features/onboarding';
 import { useSelectedCharacters } from '@/features/selection';
 import { EmptyState, ErrorState } from '@/shared/components';
 import { slotAccent, slotKey, type Character, type Slot } from '@/shared/types';
@@ -17,6 +18,12 @@ import { CharacterList } from '../components/CharacterList';
 import { CharacterSectionFrame } from '../components/CharacterSectionFrame';
 import { Pagination } from '../components/Pagination';
 import styles from './CharacterSection.module.css';
+
+/**
+ * Cards whose photo loads eagerly: the first row of the grid, visible without scrolling (one of
+ * them is the page's LCP element when its photo is not cached). The rest stay lazy.
+ */
+const ABOVE_THE_FOLD_CARDS = 2;
 
 interface CharacterSectionProps {
   slot: Slot;
@@ -46,6 +53,15 @@ export function CharacterSection({ slot, result }: CharacterSectionProps) {
   const selectedId = selection[slotKey(slot)];
   const otherId = selection[slotKey(otherSlot)];
   const accent = slotAccent(slot);
+  // First-visit tour: while it waits for this column, its first selectable card is suggested.
+  const hinting = useTourHint(slot);
+  const hintId =
+    hinting && result.status === 'ready'
+      ? hintTargetId(
+          result.data.items.map((character) => character.id),
+          otherId,
+        )
+      : null;
 
   const handleSelect = (character: Character) => {
     if (character.id === selectedId) clear(slot);
@@ -96,15 +112,17 @@ export function CharacterSection({ slot, result }: CharacterSectionProps) {
             <CharacterList
               characters={result.data.items}
               label={`Character #${slot} options`}
-              renderCard={(character) => (
+              renderCard={(character, index) => (
                 <CharacterCard
                   character={character}
+                  eager={index < ABOVE_THE_FOLD_CARDS}
                   accent={accent}
                   selected={character.id === selectedId}
                   disabledReason={
                     character.id === otherId ? `Already selected as Character #${otherSlot}` : undefined
                   }
                   onSelect={handleSelect}
+                  hint={character.id === hintId}
                   action={
                     <FavoriteButton
                       characterName={character.name}

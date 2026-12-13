@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lawnmowerDogDto, pilotDto } from '@/test/fixtures/dtos';
+import { lawnmowerDogDto, pilotDto } from '@/services/fixtures/dtos';
 import { toEpisode } from './toEpisode';
 
 describe('toEpisode', () => {
