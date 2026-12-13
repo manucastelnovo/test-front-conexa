@@ -19,6 +19,12 @@ import { CharacterSectionFrame } from '../components/CharacterSectionFrame';
 import { Pagination } from '../components/Pagination';
 import styles from './CharacterSection.module.css';
 
+/**
+ * Cards whose photo loads eagerly: the first row of the grid, visible without scrolling (one of
+ * them is the page's LCP element when its photo is not cached). The rest stay lazy.
+ */
+const ABOVE_THE_FOLD_CARDS = 2;
+
 interface CharacterSectionProps {
   slot: Slot;
   result: CharacterPageResult;
@@ -106,9 +112,10 @@ export function CharacterSection({ slot, result }: CharacterSectionProps) {
             <CharacterList
               characters={result.data.items}
               label={`Character #${slot} options`}
-              renderCard={(character) => (
+              renderCard={(character, index) => (
                 <CharacterCard
                   character={character}
+                  eager={index < ABOVE_THE_FOLD_CARDS}
                   accent={accent}
                   selected={character.id === selectedId}
                   disabledReason={

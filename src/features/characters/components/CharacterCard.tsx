@@ -16,6 +16,8 @@ interface CharacterCardProps {
   action?: ReactNode;
   /** First-visit tour: this is the suggested pick (role tint, pulsing ring, "Click to select" in the tag slot). */
   hint?: boolean;
+  /** Load the photo right away instead of lazily: for cards visible without scrolling. */
+  eager?: boolean;
 }
 
 export function CharacterCard({
@@ -26,6 +28,7 @@ export function CharacterCard({
   disabledReason,
   action,
   hint = false,
+  eager = false,
 }: CharacterCardProps) {
   const id = useId();
   const metaId = `${id}-meta`;
@@ -55,6 +58,7 @@ export function CharacterCard({
         alt=""
         width={96}
         height={96}
+        loading={eager ? 'eager' : 'lazy'}
       />
       <div className={styles.body}>
         <button
