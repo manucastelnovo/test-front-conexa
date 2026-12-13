@@ -2,11 +2,11 @@ import { act, renderHook, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('next/navigation', () => import('@/test/mockNavigation'));
-import { push, setSearchParams } from '@/test/mockNavigation';
+vi.mock('next/navigation', () => import('@/test-utils/mockNavigation'));
+import { push, setSearchParams } from '@/test-utils/mockNavigation';
 import { useSelectedCharacters } from '@/features/selection';
-import { holdNavigation } from '@/test/navigationGate';
-import { renderHome, resetHome } from '@/test/renderHome';
+import { holdNavigation } from '@/test-utils/navigationGate';
+import { renderHome, resetHome } from '@/test-utils/renderHome';
 
 const column = (slot: 1 | 2) => within(screen.getByRole('region', { name: `Character #${slot}` }));
 const card = (slot: 1 | 2, name: string) => column(slot).getByRole('button', { name });

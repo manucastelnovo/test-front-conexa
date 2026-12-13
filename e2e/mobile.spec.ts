@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { RICK, SUMMER, characterSection, expectRickAndSummerEpisodes, selectCharacter } from './helpers';
+import { RICK, SUMMER, characterSection, expectRickAndSummerEpisodes, selectCharacter } from './support/helpers';
 
 test.describe('Mobile layout', () => {
   test.skip(({ isMobile }) => !isMobile, 'Mobile-only layout checks');

@@ -5,7 +5,7 @@ import {
   episodeRegions,
   expectRickAndSummerEpisodes,
   selectCharacter,
-} from './helpers';
+} from './support/helpers';
 
 test.describe('Episode comparison', () => {
   test('hides every episode list until both characters are selected', async ({ page }) => {

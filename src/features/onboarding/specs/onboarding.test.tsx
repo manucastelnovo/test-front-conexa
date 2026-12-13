@@ -2,10 +2,10 @@ import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('next/navigation', () => import('@/test/mockNavigation'));
+vi.mock('next/navigation', () => import('@/test-utils/mockNavigation'));
 import { SECTION_IDS } from '@/shared/constants/sections';
-import { holdNavigation } from '@/test/navigationGate';
-import { renderHome, resetHome, startTour } from '@/test/renderHome';
+import { holdNavigation } from '@/test-utils/navigationGate';
+import { renderHome, resetHome, startTour } from '@/test-utils/renderHome';
 
 const HINT = 'Click to select';
 const SUGGESTED = /Suggested pick to start the comparison/;

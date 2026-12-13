@@ -3,14 +3,14 @@ import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('next/navigation', () => import('@/test/mockNavigation'));
-import { push } from '@/test/mockNavigation';
+vi.mock('next/navigation', () => import('@/test-utils/mockNavigation'));
+import { push } from '@/test-utils/mockNavigation';
 import { FavoritesPanel, useFavoritesStore } from '@/features/favorites';
 import { resetCharacterCache } from '@/features/favorites/store/favoriteCharacterCache';
 import type { Character } from '@/shared/types';
-import { createFakeRepository } from '@/test/fakeRepository';
-import { rick } from '@/test/fixtures/characters';
-import { renderHome, resetHome } from '@/test/renderHome';
+import { createFakeRepository } from '@/test-utils/fakeRepository';
+import { rick } from '@/test-utils/fixtures/characters';
+import { renderHome, resetHome } from '@/test-utils/renderHome';
 
 const STORAGE_KEY = 'rm-favorites-v1';
 

@@ -71,7 +71,11 @@ src/
     onboarding/   first-visit tour: tourStep (pure rule), persisted store, TourGuide
   services/       REST repository + adapters (the only code that knows the API)
   shared/         UI states, status badge, types
+  test-utils/     shared test harness (renderHome, fake repository, navigation mock, fixtures)
+e2e/              Playwright, one file per user journey (helpers in e2e/support/)
 ```
+
+Each feature keeps its own feature specs in `specs/`, and pure rules keep their unit test next to them.
 
 ## Key decisions and why
 
@@ -92,7 +96,7 @@ src/
 | **Swap button removed on purpose** | A "swap #1 and #2" control between the columns was removed on purpose: each side is changed by picking a card in its own column, one predictable way to edit the selection. |
 | **Decorative preview while waiting** | Before both characters are picked, the three columns show a grey skeleton with a "Waiting for…" note, hidden from assistive tech: it reserves the space (no layout shift) and the status text above already says what is missing. |
 | **Metadata and OG image read only the characters** | `generateMetadata` and `/og` reuse the page's cached character request and count from episode ids, so link previews never fetch episodes. |
-| **Tests organized by functionality** | One feature spec per user-facing functionality (`src/specs/`): the real loaders over an in-memory repository feed the real UI, and the specs assert what is on screen and the URL; unit tests only for the pure rule, the API adapters and the repository; Playwright for the assembled page (async Server Components can't be rendered by RTL). Mutation-checked: breaking the core behaviors makes specs fail. |
+| **Tests organized by functionality** | One feature spec per user-facing functionality (`src/features/<feature>/specs/`): the real loaders over an in-memory repository feed the real UI, and the specs assert what is on screen and the URL; unit tests only for the pure rule, the API adapters and the repository; Playwright for the assembled page (async Server Components can't be rendered by RTL). Mutation-checked: breaking the core behaviors makes specs fail. |
 
 The detailed reasoning lives in the guides this project was built from:
 

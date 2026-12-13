@@ -7,7 +7,7 @@ import {
   episodeRegions,
   expectRickAndSummerEpisodes,
   selectCharacter,
-} from './helpers';
+} from './support/helpers';
 
 test.describe('Character selection', () => {
   test('starts with nothing selected', async ({ page }) => {

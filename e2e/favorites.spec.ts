@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { SUMMER, characterCard, characterSection, RICK } from './helpers';
+import { SUMMER, characterCard, characterSection, RICK } from './support/helpers';
 
 /** Favorites rail between the page header and the character columns (all viewports). */
 async function openFavorites(page: Page) {

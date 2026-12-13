@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { RICK, SUMMER, characterCard, characterSection, selectCharacter } from './helpers';
+import { RICK, SUMMER, characterCard, characterSection, selectCharacter } from './support/helpers';
 
 const MORTY = 'Morty Smith';
 

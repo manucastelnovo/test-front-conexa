@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { expectRickAndSummerEpisodes } from './helpers';
+import { expectRickAndSummerEpisodes } from './support/helpers';
 
 const BLOCKING_IMPACTS = new Set(['serious', 'critical']);
 
