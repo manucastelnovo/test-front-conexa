@@ -48,7 +48,7 @@ The suite is organized **by functionality** (what a user does), not by technical
 
 So the work is split:
 - **Pure rules and API mapping** (`splitEpisodes`, `parseSelection`, adapters, repository) → border unit tests.
-- **What `page.tsx` does, minus the server component itself** → feature specs: `src/test-utils/renderHome.tsx` parses the URL, runs the real loaders with the fake repository and renders the real client containers in the page's layout (episodes keyed by the pair, section anchors). `serverRender()` / `followNavigation()` re-run the loaders after a navigation, like the server does.
+- **What `page.tsx` does, minus the server component itself** → feature specs: `testing/renderHome.tsx` parses the URL, runs the real loaders with the fake repository and renders the real client containers in the page's layout (episodes keyed by the pair, section anchors). `serverRender()` / `followNavigation()` re-run the loaders after a navigation, like the server does.
 - **The page assembled as a whole, in a real browser** → Playwright.
 
 Without E2E, nothing proves that the pieces are wired together correctly.
@@ -90,7 +90,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.test.*', 'src/app/**', 'src/test-utils/**', 'src/services/fixtures/**'],
+      exclude: ['src/**/*.test.*', 'src/app/**', 'src/services/fixtures/**'],
     },
   },
 });
@@ -128,7 +128,7 @@ afterEach(() => {
 ## 4. Test infrastructure (write once, reuse everywhere)
 
 ```
-src/test-utils/           # shared harness: used by the specs of every feature, owned by none
+testing/                 # repo root, outside src/: shared harness used by every feature spec, owned by none (alias @testing/*)
   fixtures/
     characters.ts        # domain Character objects (Rick, Morty, Summer...)
     episodes.ts          # domain Episode objects
@@ -153,7 +153,7 @@ e2e/                     # Playwright, one file per user journey
 Design the episode lists so every section has known content:
 
 ```ts
-// src/test-utils/fixtures/characters.ts
+// testing/fixtures/characters.ts
 export const rick = buildCharacter({ id: 1, name: 'Rick Sanchez', status: 'Alive', species: 'Human', episodeIds: [1, 2, 3] });
 export const morty = buildCharacter({ id: 2, name: 'Morty Smith', status: 'Alive', species: 'Human', episodeIds: [2, 3, 4] });
 export const birdperson = buildCharacter({ id: 47, name: 'Birdperson', status: 'Dead', species: 'Alien', episodeIds: [9] });
@@ -168,7 +168,7 @@ export const birdperson = buildCharacter({ id: 47, name: 'Birdperson', status: '
 The repository is injected **by parameter** (`design-patterns.md` §6): loaders receive it as their first argument, and `useFavoriteCharacters` as an optional one. There is no Provider and no `renderWithProviders`.
 
 ```ts
-// src/test-utils/fakeRepository.ts
+// testing/fakeRepository.ts
 export function createFakeRepository(overrides: Partial<CharacterRepository> = {}): CharacterRepository {
   return {
     // 25 fake characters in pages of CHARACTERS_PAGE_SIZE (10): two full pages and a partial one.
@@ -217,7 +217,7 @@ Each line is one `it(...)`, named after what the user sees. Related assertions a
 
 ### 5.2 Feature specs (`src/features/*/specs/`)
 
-Every spec mocks `next/navigation` with `@/test-utils/mockNavigation`, calls `resetHome()` in `beforeEach` (navigation mock, favorites store and cache, and the tour marked completed) and renders the page with `renderHome('<query>', { repository?, gate?, jump? })`.
+Every spec mocks `next/navigation` with `@testing/mockNavigation`, calls `resetHome()` in `beforeEach` (navigation mock, favorites store and cache, and the tour marked completed) and renders the page with `renderHome('<query>', { repository?, gate?, jump? })`.
 
 **`character-list.test.tsx`: Paginated character list: Character #1 and Character #2**
 - shows each column with 10 cards and its page count, Previous disabled on the first page

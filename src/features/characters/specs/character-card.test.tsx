@@ -2,12 +2,12 @@ import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('next/navigation', () => import('@/test-utils/mockNavigation'));
-import { push } from '@/test-utils/mockNavigation';
+vi.mock('next/navigation', () => import('@testing/mockNavigation'));
+import { push } from '@testing/mockNavigation';
 import { toCharacter } from '@/services/adapters/toCharacter';
-import { createFakeRepository } from '@/test-utils/fakeRepository';
+import { createFakeRepository } from '@testing/fakeRepository';
 import { buildCharacterDto } from '@/services/fixtures/dtos';
-import { renderHome, resetHome } from '@/test-utils/renderHome';
+import { renderHome, resetHome } from '@testing/renderHome';
 
 const firstColumn = () => within(screen.getByRole('region', { name: 'Character #1' }));
 

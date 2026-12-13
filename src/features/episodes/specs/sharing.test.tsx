@@ -2,13 +2,13 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('next/navigation', () => import('@/test-utils/mockNavigation'));
+vi.mock('next/navigation', () => import('@testing/mockNavigation'));
 import {
   loadMatchupMetadata,
   matchupImagePath,
 } from '@/features/episodes/loaders/loadMatchupPreview';
-import { createFakeRepository } from '@/test-utils/fakeRepository';
-import { renderHome, resetHome } from '@/test-utils/renderHome';
+import { createFakeRepository } from '@testing/fakeRepository';
+import { renderHome, resetHome } from '@testing/renderHome';
 
 const episodes = () => within(screen.getByRole('region', { name: 'Episodes' }));
 

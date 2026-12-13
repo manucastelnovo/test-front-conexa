@@ -24,7 +24,7 @@ import { NavigationGate } from './navigationGate';
  * is what Next does once a navigation lands.
  *
  * Specs must mock `next/navigation` themselves (`vi.mock` is hoisted per test file):
- *   vi.mock('next/navigation', () => import('@/test-utils/mockNavigation'));
+ *   vi.mock('next/navigation', () => import('@testing/mockNavigation'));
  */
 
 interface HomeData {

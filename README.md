@@ -71,7 +71,7 @@ src/
     onboarding/   first-visit tour: tourStep (pure rule), persisted store, TourGuide
   services/       REST repository + adapters (the only code that knows the API)
   shared/         UI states, status badge, types
-  test-utils/     shared test harness (renderHome, fake repository, navigation mock, fixtures)
+testing/          shared unit-test harness (renderHome, fake repository, navigation mock, fixtures)
 e2e/              Playwright, one file per user journey (helpers in e2e/support/)
 ```
 

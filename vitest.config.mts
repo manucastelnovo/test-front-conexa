@@ -12,7 +12,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.test.*', 'src/app/**', 'src/test-utils/**', 'src/services/fixtures/**'],
+      exclude: ['src/**/*.test.*', 'src/app/**', 'src/services/fixtures/**'],
       // Coverage is not a goal: behavior is verified by feature specs and mutation checks.
       // Only the pure rules and API mapping keep a 100% floor (every branch there is reachable).
       thresholds: {

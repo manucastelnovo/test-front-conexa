@@ -2,10 +2,10 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('next/navigation', () => import('@/test-utils/mockNavigation'));
-import { push } from '@/test-utils/mockNavigation';
-import { createFakeRepository } from '@/test-utils/fakeRepository';
-import { renderHome, resetHome } from '@/test-utils/renderHome';
+vi.mock('next/navigation', () => import('@testing/mockNavigation'));
+import { push } from '@testing/mockNavigation';
+import { createFakeRepository } from '@testing/fakeRepository';
+import { renderHome, resetHome } from '@testing/renderHome';
 
 const EPISODE_LISTS = /only episodes|shared episodes/i;
 
