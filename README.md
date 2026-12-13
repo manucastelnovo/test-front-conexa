@@ -24,8 +24,8 @@ Pick one character in each column and see which episodes only the first appears 
 - **Matchup header:** who is compared (#1 vs #2, in their role colors), right above the three lists.
 - **Favorites deck:** a stacked card that opens into a list with `#1` / `#2` shortcuts, persisted per browser.
 - **Copy link + Open Graph preview:** the URL is the whole state, so "Copy link" shares the exact comparison, and `/og?c1&c2` renders a 1200×630 preview with both avatars and the three counts (a generic branded card for anything else, never an error).
-- **Optimistic selection:** a clicked card is selected instantly (`useOptimistic`) while the server renders the new comparison.
-- **First-visit tour:** nothing is preselected; a tinted card labeled "Click to select" suggests a pick in Character #1, then in Character #2, and the page scrolls to the comparison (on phones it also brings Character #2 into view). It runs once per browser and never on a shared link.
+- **Optimistic selection:** a clicked card is selected instantly: a small shared pending-navigation store shows the requested selection in every section until the URL commits, while the server renders the new comparison.
+- **First-visit tour:** nothing is preselected; a tinted card labeled "Click to select" suggests a pick in Character #1, then in Character #2, and the page scrolls to the comparison (on phones it also brings Character #2 into view). It runs once per browser and never on a link that already has both characters.
 - **Zero layout shift:** every state (waiting, loading, error, loaded) keeps the same footprint; CLS is 0 in Lighthouse.
 - **Section jump on phones:** a floating button always points to the next section (Character #2 → Episodes → back to Character #1), so stacked layouts never need long scrolls.
 - **Vercel Speed Insights** for real-user Web Vitals, and **CI** (lint, typecheck, unit with coverage thresholds, E2E) on every push.

@@ -32,6 +32,10 @@ test.describe('First-visit tour', () => {
     await selectCharacter(page, 2, SUMMER, 3);
     await expect(heading(page, 'Episodes')).toBeInViewport();
     await expect(visibleHint(page, 2)).toHaveCount(0);
+    // Persisted before reloading, so the check below proves the stored state, not a slow hydration.
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem('rm-onboarding-v1')))
+      .toContain('"completed":true');
 
     await page.goto('/');
     // Stored state is read after hydration, when the favorite stars turn on: check after that.

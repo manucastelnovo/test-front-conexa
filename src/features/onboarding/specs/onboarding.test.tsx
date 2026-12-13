@@ -101,6 +101,26 @@ describe('First-visit tour (beyond the brief)', () => {
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the tour if picking Character #2 never lands (the navigation fails)', async () => {
+    const home = await renderHome('', { gate: true });
+    await column(1).findByText(HINT);
+    await (await pick(home, 1, 'Rick Sanchez')).land();
+
+    const navigation = holdNavigation();
+    await act(() => userEvent.click(card(2, 'Morty Smith')));
+    // Pending: the page already moved, but the tour is not over until the URL commits.
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem('rm-onboarding-v1') ?? '').not.toContain('"completed":true');
+
+    await navigation.drop();
+
+    // The selection falls back, and so does the hint: the user can still finish the tour.
+    expect(card(2, 'Morty Smith')).toHaveAttribute('aria-pressed', 'false');
+    expect(card(2, 'Morty Smith')).toHaveAccessibleDescription(SUGGESTED);
+    expect(hintCount(2)).toBe(1);
+    expect(localStorage.getItem('rm-onboarding-v1') ?? '').not.toContain('"completed":true');
+  });
+
   it('moves the hint back without scrolling when Character #1 is deselected', async () => {
     narrow = true;
     const home = await renderHome('', { gate: true });
